@@ -55,6 +55,9 @@ for(const file of emitted){
   if(['vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js'].includes(file))continue;
   assert((file.startsWith('src/')||file.startsWith('../Bricks4Agent/packages/javascript/browser/ui_components/'))&&!/\/(?:vendor|refresource|RegionMap)\//.test(file),file);
 }
+for(const file of ['vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js']){
+  assert(Object.values(output.metafile.outputs).some(out=>out.inputs[file]?.bytesInOutput>0), 'Missing upstream module '+file);
+}
 const original=file=>read(file).toString().replaceAll('\r\n','\n').trim()+'\n';
 const texts=[original('LICENSE')];
 for(const [name,file] of [

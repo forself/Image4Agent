@@ -31,7 +31,14 @@ for(const [file,source,phrase] of origins) {
 for(const phrase of ['元件與授權','Components and licenses','Canvas Path2D','圖示','字型','Original Image4Agent','Bricks4Agent/tree/'+lock.pin,'esbuild','Instrument Sans','Apache License 2.0'])assert(notice.includes(phrase),phrase);
 assert(!notice.includes('{{'));
 assert(notice.includes(text('vendor/model4agent/vision/NOTICES.md')));
-for(const name of ['MODNet','U²-NetP','waifu2x','ONNX Runtime Web'])assert(notice.includes(name),name);
+for(const name of ['MODNet','U²-NetP','waifu2x','PP-MattingV2','PP-Matting','Swin-UNet Photo','ONNX Runtime Web'])assert(notice.includes(name),name);
+const vendor = JSON.parse(text('vendor/model4agent/sources.json'));
+assert(notice.includes('Model4Agent '+vendor.version));
+await import('../vendor/model4agent/vision/vision.js');
+for (const model of globalThis.Model4AgentVision.catalog) {
+  assert(text('README.md').includes(']('+model.url+')'),model.id+' download missing');
+  assert(text('assets/studio.js').includes(model.sha256),model.id+' missing from offline build');
+}
 assert(!lock.sources.some(p=>/vendor\/|refresource\/|RegionMap\//.test(p)));
 const font=data('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2');
 assert(text('assets/studio.css').includes(font.toString('base64')));

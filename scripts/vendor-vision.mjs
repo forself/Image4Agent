@@ -5,7 +5,7 @@ const root='vendor/model4agent/', upstream='../Model4Agent/';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export const names=['vision/vision.js','vision-panel.js','vision-panel.css','vision/NOTICES.md','LICENSE'];
 const refresh=process.argv.includes('--refresh');
-const out={project:'https://github.com/forself/Model4Agent',version:'1.3.0',files:{}};
+const out={project:'https://github.com/forself/Model4Agent',version:'1.4.0',files:{}};
 if(refresh)assert.equal(JSON.parse(fs.readFileSync(upstream+'package.json')).version,out.version);
 for(const name of names){
   const file=root+name;

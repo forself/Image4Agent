@@ -73,7 +73,7 @@
     </aside>
     <div id="drag" hidden data-t="release"></div>
   </main>
-  <footer class="wrap bar"><span>Image4Agent · 0.2.0</span><div id="credits"></div></footer>
+  <footer class="wrap bar"><span>Image4Agent · 0.3.0</span><div id="credits"></div></footer>
   <div id="dialogs" hidden>
     <div id="guide">
       <h2 data-t="guide"></h2>
@@ -105,8 +105,8 @@
           <div id="labBg" class="lab-flow"><div id="labBgChoice"></div><div id="labColors" hidden></div><div id="labUpload" hidden></div></div>
         </div>
         <div id="labEnhance" class="lab-controls" hidden>
-          <div id="labProfile" class="seg"></div>
-          <div class="lab-field" id="labStrength"><span data-t="strength"></span></div>
+          <div class="lab-field" id="labStrength"><span><span id="labStrengthLabel" data-t="strength"></span> <output id="labAmount"></output></span></div>
+          <div id="labProfile" class="seg" role="group" aria-labelledby="labStrengthLabel"></div>
           <div id="labScale" class="seg"></div>
           <div id="labLevel" class="seg"></div>
           <div id="labArea"></div>

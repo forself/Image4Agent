@@ -2,7 +2,7 @@
 #visionTools .basic-btn--css{border:var(--line);background:var(--cl-paper);padding-inline:var(--cl-space-lg);color:var(--cl-primary-dark)}
 #visionTools .basic-btn--css:hover{background:var(--cl-primary-light)}
 #visionTools #aiRestore{margin-inline-start:auto;color:var(--cl-text-secondary)}
-.cl-native-dialog:has(#imageLab){width:min(96vw,1120px);padding:clamp(12px,2vw,24px)}
+.cl-native-dialog:has(#imageLab){width:min(96vw,1120px);--lab-inset:clamp(12px,2vw,24px);padding:var(--lab-inset);scroll-padding-bottom:calc(2 * 44px + var(--cl-space-lg))}
 #imageLab{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,37%);gap:var(--cl-space-xl);align-items:start}
 #imageLab>.bar,.lab-end{grid-column:1/-1;flex-wrap:wrap}
 #imageLab p{margin:0}
@@ -24,7 +24,7 @@
 #labApply,#labRun{min-width:100px}
 #labHead{min-height:44px}
 #labPreview{align-self:start}
-.lab-end{position:sticky;bottom:-12px;background:var(--cl-paper);padding-block:var(--cl-space-sm);z-index:3}
+.lab-end{position:sticky;bottom:calc(-1 * var(--lab-inset));background:var(--cl-paper);padding-block:var(--cl-space-sm);z-index:3}
 #labCanvas{max-height:clamp(190px,calc(94dvh - 500px),53dvh)}
 #labPreview:has(#labBrush[hidden]) #labCanvas{max-height:50dvh}
 #labBgChoice{min-width:160px;flex:1}
@@ -34,7 +34,6 @@
   #labPreview{position:static}
   #labCanvas,#labPreview:has(#labBrush[hidden]) #labCanvas{max-height:36dvh}
   .lab-stage{min-height:100px}
-  .lab-end{position:sticky;bottom:-8px;background:var(--cl-paper);padding-block:var(--cl-space-sm);z-index:3}
   #labStatus{font-size:var(--cl-font-size-md)}
   #labButtons .basic-btn--css,#visionTools .basic-btn--css{padding-inline:var(--cl-space-md)}
   #labButtons{justify-content:flex-start}

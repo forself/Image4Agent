@@ -5,9 +5,13 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright';
 
-const {values:{root,url}}=parseArgs({options:{root:{type:'string'},url:{type:'string'}}});
+// --portrait optionally supplies a local 512 × 512 NASA astronaut fixture for
+// checking actual head, background and accessory coverage in the two PP masks.
+const {values:{root,url,portrait,width:onlyWidth,packages}}=parseArgs({options:{
+  root:{type:'string'},url:{type:'string'},portrait:{type:'string'},width:{type:'string'},packages:{type:'string'}
+}});
 const project=fileURLToPath(new URL('../',import.meta.url));
-const packs=fileURLToPath(new URL('../../Model4Agent/dist/vision/',import.meta.url));
+const packs=packages?resolve(packages):fileURLToPath(new URL('../../Model4Agent/dist/vision/',import.meta.url));
 const names=await readdir(packs);
 const target=url?new URL(url):pathToFileURL(resolve(root||project,'index.html'));
 if(url){
@@ -19,7 +23,10 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch(process.env.CHROMIUM_SHELL?
   {executablePath:process.env.CHROMIUM_SHELL}:{channel:'msedge'});
 try{
-  for(const [width,height] of [[1440,900],[768,1024],[390,844]])await exercise(width,height);
+  const views=[[1440,900],[768,1024],[390,844],[320,740]];
+  const chosen=onlyWidth?views.filter(([width])=>String(width)===onlyWidth):views.slice(0,3);
+  assert(chosen.length,'Unknown viewport width');
+  for(const [width,height] of chosen)await exercise(width,height);
 }finally{await browser.close();}
 
 async function exercise(width,height){
@@ -58,16 +65,45 @@ async function exercise(width,height){
       .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>[e.id||e.className,e.scrollWidth,e.clientWidth])),[]);
     assert.deepEqual(errors,[]);
   }
-  async function load(kind){
+  const panel=page.locator('.vp');
+  const selected=()=>panel.getAttribute('data-selected-id');
+  async function choose(id){
+    if(await selected()===id)return;
+    await press(page.locator('#vpModel .dropdown__selector'));
+    await press(page.locator('#vpModel [data-value="'+id+'"]'));
+    assert.equal(await selected(),id);
+    await check();
+  }
+  async function load(kind,id){
+    await choose(id);
     const file=await page.locator('.vp-details p').textContent();
     const archive=names.find(name=>name.endsWith('.zip')&&file.startsWith(name+' ·'));
     assert(archive,'No local ZIP for '+file);
+    assert(archive.startsWith('Model4Agent-'+id+'-'));
+    const link=page.locator('#vp-download-'+id);
+    assert(await link.isVisible());
+    assert((await link.getAttribute('href')).endsWith('/'+archive));
     await upload('vpLoad',resolve(packs,archive));
-    await page.locator('.vp[aria-busy=false]').waitFor();
+    await page.locator('.vp[aria-busy=false]').waitFor({timeout:120000});
     assert.equal(await page.locator('.vp').getAttribute('data-active'),kind,await page.textContent('#vpStatus'));
     assert.equal(await page.locator('.vp').getAttribute('data-selected'),kind);
+    assert.equal(await selected(),id);
+    assert.equal(await panel.getAttribute('data-active-id'),id);
     assert.equal(await page.locator('#vpProgress').evaluate(e=>e.value),100);
     assert.match(await page.textContent('#vpStatus'),/已載入/);
+  }
+  async function verifySwitch(from,to){
+    await choose(to);
+    assert.equal(await lab.getAttribute('data-result'),'false');
+    assert(await page.isDisabled('#labApply'));assert(await page.isDisabled('#labAll'));
+    assert(await page.locator('#labBrush').isHidden());
+    assert(await page.locator('#labCompare').isHidden());
+    await click('labRun');
+    await page.locator('#labStatus[data-error=true]').waitFor();
+    assert(await page.isDisabled('#labApply'));
+    await choose(from);
+    assert.equal(await panel.getAttribute('data-active-id'),from);
+    assert(await page.isDisabled('#labApply'));
   }
   // Compare decoded pixels, including alpha. Hash the complete preview so
   // different denoisers cannot pass by producing the same original image.
@@ -87,6 +123,14 @@ async function exercise(width,height){
     assert.equal(await lab.getAttribute('data-result'),'true',await status());
     const result=await sample();
     assert.deepEqual(result.size,[w,h]);
+    const visible=await lab.evaluate(c=>{
+      const image=c.getBoundingClientRect(),dialog=c.closest('dialog').getBoundingClientRect();
+      const actions=document.querySelector('#imageLab .lab-end').getBoundingClientRect();
+      const viewport=c.closest('dialog');
+      if (viewport.scrollHeight-viewport.clientHeight-viewport.scrollTop>32 && dialog.bottom-actions.bottom>1.5) return false;
+      return image.top>=dialog.top-1&&image.bottom<=actions.top+1;
+    });
+    assert(visible,'result must be visible above the sticky action bar');
     await check();
     return result;
   }
@@ -186,47 +230,96 @@ async function exercise(width,height){
     console.log(width,'invalid ZIP, key, compare, erase/recover, background, PNG, restore PASS');
 
     const masks=new Set();
-    for(const kind of ['object','portrait']){
-      await open('openCutout');await click('vp-'+kind);await load(kind);
-      const result=await run(152,160);
+    for(const id of ['u2netp','modnet','ppmatting-v2','ppmatting']){
+      if(id==='modnet'&&portrait){
+        await upload('pickFiles',resolve(portrait));
+        await page.waitForFunction(()=>document.querySelectorAll('.pick').length===3);await ready();
+        assert.deepEqual((await sample('preview')).size,[512,512]);
+      }
+      const kind=id==='u2netp'?'object':'portrait',photo=portrait&&kind==='portrait';
+      const before=await sample('preview');
+      await open('openCutout');await click('vp-'+kind);await load(kind,id);
+      if(id==='ppmatting-v2'){
+        await run(...before.size);
+        await verifySwitch(id,'ppmatting');
+      }
+      const result=await run(...before.size);
       if(await page.isChecked('#labTrim input'))await press(page.locator('#labTrim .checkbox'));
-      assert(result.min<result.max&&result.max>5,'empty '+kind+' mask');masks.add(result.hash);
-      await shot(kind);await click('labApply');await exit();
-      assert.equal((await sample('preview')).hash,result.hash);
-      await restore(original.hash);
+      if(photo||!id.startsWith('ppmatting')){
+        assert(result.min<result.max&&result.max>5,'empty '+id+' mask');
+        masks.add(result.hash);
+      }
+      if(photo&&id.startsWith('ppmatting')){
+        const roi=await lab.evaluate(c=>{
+          const average=(x,y,w,h)=>{
+            const d=c.getContext('2d').getImageData(x,y,w,h).data;
+            let sum=0;
+            for(let i=3;i<d.length;i+=4)sum+=d[i];
+            return Math.round(100*sum/(255*w*h));
+          };
+          return {face:average(195,78,58,72),badge:average(281,346,33,24),helmet:average(345,385,120,105),wall:average(308,24,53,147)};
+        });
+        assert(roi.face>90&&roi.badge>90&&roi.helmet>85&&roi.wall<10,JSON.stringify(roi));
+        console.log(width,id,'alpha %',roi);
+      }
+      await shot(id);await click('labApply');await exit();
+      assert.equal((await sample('preview')).hash,result.hash,id+' applied mask');
+      await restore(before.hash);
+      console.log(width,id,'mask, commit, restore PASS');
     }
-    assert.equal(masks.size,2);
-    console.log(width,'object + portrait masks, commit, restore PASS');
+    assert.equal(masks.size,portrait?4:2);
+    if(portrait){
+      await press(page.locator('.entry .remove').nth(2));await ready();await pick(0);
+      assert.equal((await sample('preview')).hash,original.hash);
+    }
 
-    await open('openEnhance');await load('enhance');await press(page.locator('#labArea .checkbox'));
-    await lab.evaluate(c=>c.scrollIntoView({block:'center'}));
-    await lab[touch?'tap':'click']({position:{x:14,y:18}});
-    await run(256,256);assert(await page.isDisabled('#labApply'));assert(await page.isDisabled('#labAll'));
-    await press(page.locator('#labArea .checkbox'));
-    const doubled=await run(304,320);assert.equal(doubled.max,255);
-    await click('labAll');await click('ok');await exit();
-    assert.equal((await sample('preview')).hash,doubled.hash);await restore(original.hash);
-    await pick(1);assert.deepEqual((await sample('preview')).size,[98,86]);await restore(second.hash);
-    await open('openEnhance');await click('lab-four');const big=await run(196,172);
-    assert.equal(big.max,255);await shot('four');
-    await click('lab-photos');const photos=await sample('labCanvas');
-    await click('lab-docs');const docs=await sample('labCanvas');
-    assert.notEqual(photos.hash,big.hash);assert.notEqual(photos.hash,docs.hash);
-    await click('lab-artwork');assert.equal((await sample('labCanvas')).hash,big.hash);
-    await click('lab-denoise');
-    const levels=new Set();
-    for(const name of ['mild','normal','strong']){
-      await click('lab-'+name);
-      const clean=await run(49,43);assert.notEqual(clean.hash,second.hash);levels.add(clean.hash);
+    const outputs=new Set();
+    for(const id of ['waifu2x','swin-photo']){
+      await open('openEnhance');await load('enhance',id);await click('lab-twice');
+      assert.equal(await page.textContent('#labAmount'),'100%');
+      await press(page.locator('#labArea .checkbox'));
+      await lab.evaluate(c=>c.scrollIntoView({block:'center'}));
+      await lab[touch?'tap':'click']({position:{x:14,y:18}});
+      await run(256,256);assert(await page.isDisabled('#labApply'));assert(await page.isDisabled('#labAll'));
+      await press(page.locator('#labArea .checkbox'));
+      const doubled=await run(304,320);assert.equal(doubled.max,255);assert(doubled.min<255,'source alpha was flattened');
+      outputs.add(doubled.hash);
+      await click('labAll');await click('ok');await exit();
+      assert.equal((await sample('preview')).hash,doubled.hash);await restore(original.hash);
+      await pick(1);assert.deepEqual((await sample('preview')).size,[98,86]);await restore(second.hash);
+      await open('openEnhance');assert.equal(await selected(),id,'preserve selected model on reopen');
+      await click('lab-four');const big=await run(196,172);
+      outputs.add(big.hash);
+      assert.equal(big.max,255);await shot(id+'-four');
+      await click('lab-photos');const photos=await sample('labCanvas');
+      assert.equal(await page.textContent('#labAmount'),'65%');
+      await click('lab-docs');const docs=await sample('labCanvas');
+      assert.equal(await page.textContent('#labAmount'),'35%');
+      assert.notEqual(photos.hash,big.hash);assert.notEqual(photos.hash,docs.hash);
+      await page.locator('#labStrength input').press('ArrowRight');
+      assert.equal(await page.textContent('#labAmount'),'36%');
+      assert.equal(await page.locator('#labProfile [aria-pressed=true]').count(),0);
+      await click('lab-artwork');assert.equal((await sample('labCanvas')).hash,big.hash);
+      assert.equal(await selected(),id,'mixing must not change models');
+      if(id==='swin-photo')await verifySwitch(id,'waifu2x');
+      await click('lab-denoise');
+      const levels=new Set();
+      for(const name of ['mild','normal','strong']){
+        await click('lab-'+name);
+        const clean=await run(49,43);assert.notEqual(clean.hash,second.hash);levels.add(clean.hash);
+        outputs.add(clean.hash);
+      }
+      assert.equal(levels.size,3);await click('labClose');await exit();
+      await pick(0);await open('openEnhance');await click('lab-four');await click('labRun');
+      await click('labCancel');
+      await page.waitForFunction(()=>document.querySelector('#labStatus').textContent.includes('已取消'));
+      assert.equal(await panel.getAttribute('data-active-id'),'');
+      assert(await page.isDisabled('#labApply'));await click('labClose');await exit();
+      assert.equal((await sample('preview')).hash,original.hash);await check();
+      console.log(width,target.protocol,id,'partial, 2x batch, 4x, 3 denoise levels, cancel, no extra requests PASS');
     }
-    assert.equal(levels.size,3);await click('labClose');await exit();
-    await pick(0);await open('openEnhance');await click('lab-four');await click('labRun');
-    await click('labCancel');
-    await page.waitForFunction(()=>document.querySelector('#labStatus').textContent.includes('已取消'));
-    assert.equal(await page.locator('.vp').getAttribute('data-active'),'');
-    assert(await page.isDisabled('#labApply'));await click('labClose');await exit();
-    assert.equal((await sample('preview')).hash,original.hash);await check();
-    console.log(width,target.protocol,'partial, 2x batch, 4x, 3 denoise levels, cancel, no extra requests PASS');
+    assert.equal(outputs.size,10,'enhancement models must produce distinct results');
+    console.log(width,target.protocol,'six model archives, same-category switches, output and privacy PASS');
   }catch(error){
     await shot('failure');
     console.error(width,errors,await page.locator('#vpStatus,#labStatus,#labHint').allTextContents());

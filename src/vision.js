@@ -78,7 +78,7 @@ export function imageLab({getActive,getItems,commit,restore}){
   const lab=dialog('imageLab',t('ai'),clean,event=>{if(locked){event.preventDefault();stop();}});
   let locked=false,cancelled=false,enhance=false,method='model',ratio=2,level=2,partial=false;
   let base,working,output,mask,small,smallMask,modelPanel,sourceItem,ready=false,local=false;
-  let strength=100,profile='artwork';
+  let strength=100,cutoutKind='object';
   let pen='browse',radius=16,portion=100,target=[.5,.5],key='#ffffff',tolerance=12;
   const settings={bg:'transparent',color:'#ffffff',soft:0,edge:0,trim:false,picture:null};
   const actions=[];
@@ -115,10 +115,16 @@ export function imageLab({getActive,getItems,commit,restore}){
   });
   action('labPens','labClear','clearBrush',()=>{if(mask){ctx(mask).clearRect(0,0,mask.width,mask.height);ctx(mask).drawImage(output,0,0);updateMask();}});
   const syncMethod=choice('labMethod',[['model','model'],['key','key']],()=>method,v=>{method=v;invalidate();});
-  const amount=slider('labStrength',0,100,strength,v=>{strength=v;draw();});
-  choice('labProfile',[['artwork','artwork'],['photos','photos'],['docs','docs']],()=>profile,v=>{
-    profile=v;strength={artwork:100,photos:65,docs:35}[v];amount.setValue(strength);draw();
+  const amount=slider('labStrength',0,100,strength,updateStrength);
+  const profiles=choice('labProfile',[['artwork',100],['photos',65],['docs',35]],()=>strength,v=>{
+    amount.setValue(v);updateStrength(v);
   });
+  function updateStrength(v){
+    strength=v;
+    $('labAmount').textContent=v+'%';
+    profiles();draw();
+  }
+  updateStrength(strength);
   choice('labScale',[['denoise',1],['twice',2],['four',4]],()=>ratio,v=>{ratio=v;invalidate();});
   choice('labLevel',[['mild',1],['normal',2],['strong',3]],()=>level,v=>{level=v;invalidate();});
   mount(new Checkbox({label:t('trim'),onChange:v=>{settings.trim=v;}}),'labTrim');
@@ -145,6 +151,9 @@ export function imageLab({getActive,getItems,commit,restore}){
     show('labLevel',ratio===1);show('labBrush',ready&&!enhance);
     show('labCompare',ready);show('labUpload',settings.bg==='photo');show('labColors',settings.bg==='solid');
     show('labTrim',settings.bg==='transparent');show('labAll',getItems().length>1);show('labCancel',locked);
+    // During inference the panel manages its own lock, progress and cancel.
+    // Keep the selection stable between images while the next source decodes.
+    $('labPanel').inert=locked&&!modelPanel?.busy;
     for(const section of ['labRemove','labEnhance','labBrush','labCompare'])$(section).inert=busy;
     for(const b of actions)b.setDisabled(!!busy);
     runBtn.setDisabled(!!busy||!base);
@@ -163,6 +172,15 @@ export function imageLab({getActive,getItems,commit,restore}){
   function invalidate(){
     if(locked)return;
     clearResult();report('');sync();draw();
+  }
+  function modelState(){
+    if(!modelPanel)return;
+    // A rejected replacement ZIP, unload or cancelled batch can remove the
+    // running model even if the selected category and model did not change.
+    if(!locked&&ready&&method==='model'&&modelPanel.active!==modelPanel.selected){
+      clearResult();draw();
+    }
+    sync();
   }
   function clean(){
     cancelled=true;modelPanel?.cancel();sourceItem=null;
@@ -242,17 +260,21 @@ export function imageLab({getActive,getItems,commit,restore}){
     sourceItem=getActive();cancelled=false;target=[.5,.5];
     if(!modelPanel){
       modelPanel=globalThis.Model4AgentVisionPanel.mount($('labPanel'),{
-        ui:{BasicButton,FileInput,Progress,Link,Locale},privateSession:location.hash==='#private',
-        onChange:item=>{enhance=item.kind==='enhance';method='model';syncMethod();invalidate();},
-        onState:s=>{if(modelPanel&&!locked)sync();}
+        ui:{BasicButton,FileInput,Progress,Link,Locale,Dropdown},privateSession:location.hash==='#private',
+        onChange:item=>{
+          enhance=item.kind==='enhance';
+          if(!enhance)cutoutKind=item.kind;
+          method='model';syncMethod();invalidate();
+        },
+        onState:modelState
       });
     }
-    modelPanel.select(kind==='object'&&modelPanel.active?.kind==='portrait'?'portrait':kind);
+    modelPanel.select(kind==='object'?cutoutKind:kind);
     lab.showModal();lab.element.scrollTop=0;const item=sourceItem;
     try{
       const c=await raw(item);
       if(item!==sourceItem){release(c);return;}
-      base=c;small=copy(c,1120);report(modelPanel.active===modelPanel.selected?'':t('waiting'));
+      base=c;small=copy(c,1120);report(modelPanel.active===modelPanel.selected?'':t(enhance?'missing':'waiting'));
       sync();draw();
     }catch(e){report(e.message,true);}
   }
@@ -268,7 +290,7 @@ export function imageLab({getActive,getItems,commit,restore}){
     catch(e){if(e.name==='AbortError')throw e;throw Error($('vpStatus').textContent||t('failed'));}
   }
   async function preview(){
-    clearResult();sync();working=base;local=enhance&&partial;
+    clearResult();sync();draw();report(t('pending'));working=base;local=enhance&&partial;
     if(local){
       const [x,y,w,h]=region();working=surface(w,h);ctx(working).drawImage(base,-x,-y);
     }
@@ -276,6 +298,8 @@ export function imageLab({getActive,getItems,commit,restore}){
     output=surface(data.width,data.height);ctx(output).putImageData(data,0,0);
     if(!enhance){mask=copy(output);smallMask=copy(mask,1120);}
     ready=true;portion=100;compare.setValue(100);draw();report(data.width+' × '+data.height+' px');
+    // On a phone the model picker and controls can be below the fold.
+    lab.element.scrollTop=0;
   }
   async function save(all){
     const list=all?getItems().slice():[sourceItem];
@@ -307,8 +331,11 @@ export function imageLab({getActive,getItems,commit,restore}){
     if(locked||!base||modelPanel.busy)return;
     locked=true;cancelled=false;sync();
     try{if(saveResult)await save(all);else await preview();}
-    catch(e){report(cancelled?t('stopped'):e.message||t('failed'),!cancelled);}
-    finally{locked=false;sync();}
+    catch(e){
+      const stopped=cancelled||e.name==='AbortError';
+      report(stopped?t('stopped'):e.message||t('failed'),!stopped);
+    }
+    finally{locked=false;modelState();}
   }
   addEventListener('pagehide',e=>{if(!e.persisted){clean();modelPanel?.destroy();}});
   return {update(available,changed){

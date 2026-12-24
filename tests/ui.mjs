@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import JSZip from 'jszip';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const out = path.join(root, 'output/playwright');
+const out = path.join(root, process.env.CHROMIUM_SHELL ? 'output/playwright/independent' : 'output/playwright');
 // --url tests only the specified HTTPS release. No files are uploaded.
 // --sri-local rehearses the deployment-only markup and CSP on loopback.
 const { values: { quick, url: requested, 'sri-local': rehearsal } } = parseArgs({
@@ -375,13 +375,14 @@ try {
     if (temp) modes.push(await offlineIndex(temp));
   }
   for (const channel of ['chrome', 'msedge']) {
-    const browser = await chromium.launch({ channel });
+    const browser = await chromium.launch(process.env.CHROMIUM_SHELL ? {executablePath: process.env.CHROMIUM_SHELL} : { channel });
     try {
       for (const [engine, width, height] of viewports) {
         if (channel !== engine || (quick && ![390, 1440].includes(width))) continue;
         for (const [mode, url] of modes) {
           const row = { id: mode + '-' + width, channel, mode, width, height, requests: [], external: [], errors: [] };
           if (live) row.url = url;
+          if (process.env.CHROMIUM_SHELL) row.channel = 'Chromium Headless Shell ' + browser.version();
           rows.push(row);
           const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: width <= 1024,
             isMobile: width <= 1024, offline: url.startsWith('file:'), acceptDownloads: true, serviceWorkers: 'block' });

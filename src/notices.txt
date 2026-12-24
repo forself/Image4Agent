@@ -1,0 +1,20 @@
+Image4Agent 0.1.0
+元件與授權 / Components and licenses
+
+Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。本授權不取代下列上游專案的授權。
+Original Image4Agent code and its procedural landscape sample use the MIT license. This does not relicense any upstream materials.
+
+介面元件及樣式引用 forself/Bricks4Agent 公開元件入口與主題。固定版本如下，該快照未附獨立的根目錄授權檔。對外再散布須先確認相應使用權。
+UI components and styles from the Bricks4Agent public component entry and theme. This snapshot has no separate root license file. Confirm redistribution rights before publishing.
+https://github.com/forself/Bricks4Agent/tree/0420b3d591e5db1d57f0452f74f56726f21326d0
+
+圖示由 Bricks4Agent Icon 以 Canvas 繪製，包含 Google Material Design Icons，使用 Apache License 2.0。另有 Image4Agent 自製裁切、旋轉圖示。
+Icons rendered via Bricks4Agent include Google Material Design Icons under Apache License 2.0. The crop and rotation icons are original.
+https://github.com/google/material-design-icons
+
+英文字型 Instrument Sans，採 SIL Open Font License 1.1 授權。
+Instrument Sans by the Instrument Sans Project Authors, SIL Open Font License 1.1.
+https://github.com/Instrument/instrument-sans
+
+建置工具 esbuild 及其產生的輔助程式碼採 MIT 授權。以下依序為 Image4Agent、Material Design Icons、Instrument Sans、esbuild 授權原文。
+Build tooling and helper code from esbuild use the MIT license. Original licenses for Image4Agent, Material Design Icons, Instrument Sans and esbuild follow.

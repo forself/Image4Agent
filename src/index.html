@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Image4Agent · 圖片工具箱</title>
+  <meta name="description" content="直接在瀏覽器批次轉換 JPG、PNG、WebP，壓縮、調整尺寸、裁切及旋轉圖片。可離線使用。">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/studio.css">
+  <script defer src="./assets/studio.js"></script>
+</head>
+<body>
+  <noscript>請開啟 JavaScript 並完整解壓縮離線包。</noscript>
+  <div id="skip"></div>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><canvas width="72" height="72" id="mark" aria-hidden="true"></canvas><h1>Image4Agent</h1><span data-t="studio"></span></div>
+      <div class="tools"><span id="privacy" data-t="private"></span><div id="help"></div></div>
+    </div>
+  </header>
+  <main class="wrap app-frame" id="studio" tabindex="-1">
+    <section id="work" aria-label="圖片編輯">
+      <div class="bar editbar">
+        <div class="tools" id="import"><div id="open"></div><span data-t="drop"></span></div>
+        <div class="tools" id="edit"></div>
+      </div>
+      <section id="board" aria-label="畫布">
+        <div class="bar screenbar"><span id="kind"></span><div id="view" class="seg" role="group" aria-label="比較預覽"></div></div>
+        <div id="stage"><canvas id="preview" width="1440" height="900" role="img"></canvas></div>
+        <div class="bar caption"><span id="source"></span><span id="dimensions"></span></div>
+      </section>
+      <div id="queueHead" class="bar">
+        <h2 id="total"></h2><div class="tools" id="batch"></div>
+      </div>
+      <div id="queue" role="group" aria-label="圖片清單"></div>
+    </section>
+    <aside id="settings" aria-labelledby="options">
+      <div class="bar"><h2 id="options" data-t="settings"></h2><div id="reset"></div></div>
+      <div class="field">
+        <h3 data-t="format" id="fmt"></h3>
+        <div id="formats" class="seg" role="group" aria-labelledby="fmt"></div>
+        <p class="hint" id="formatHelp"></p>
+      </div>
+      <div class="field" id="quality">
+        <div class="bar"><h3 data-t="quality" id="qualityLabel"></h3><output id="qualityValue" for="qualityRange"></output></div>
+        <div id="range"></div>
+        <div class="bar hint"><span data-t="smaller"></span><span data-t="clearer"></span></div>
+      </div>
+      <div class="field">
+        <h3 id="sizeLabel" data-t="resize"></h3>
+        <div id="mode"></div>
+        <div class="sizefields" id="lengths" hidden>
+          <div id="width"><span data-t="width"></span></div>
+          <div id="height"><span data-t="height"></span></div>
+        </div>
+        <div id="upscale" hidden></div>
+        <p class="hint" id="sizeHelp"></p>
+      </div>
+      <div class="result">
+        <div class="bar"><h3 data-t="result"></h3><span id="change"></span></div>
+        <div id="bytes" class="metrics"><span id="inputBytes"></span><span id="before"></span><span id="after"></span></div>
+        <div id="target" class="hint"></div>
+        <p id="problem" role="alert" hidden></p>
+      </div>
+      <div id="downloads"></div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </aside>
+    <div id="drag" hidden data-t="release"></div>
+  </main>
+  <footer class="wrap bar"><span>Image4Agent · 0.1.0</span><div id="credits"></div></footer>
+  <div id="dialogs" hidden>
+    <div id="guide">
+      <h2 data-t="guide"></h2>
+      <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li></ol>
+      <p data-t="limits"></p><p data-t="safety"></p>
+      <div class="end" id="dismiss"></div>
+    </div>
+    <div id="cropper">
+      <div class="bar"><h2 data-t="crop"></h2><div id="cropReset"></div></div>
+      <div class="cropstage"><canvas id="selection" tabindex="0" aria-describedby="cropHint"></canvas></div>
+      <div id="ratios" class="seg" role="group" aria-label="裁切比例"></div>
+      <div id="pixels" class="sizefields"></div>
+      <p class="hint" id="cropHint" data-t="cropHelp"></p>
+      <div class="end" id="confirmCrop"></div>
+    </div>
+    <div id="message"><h2 id="title"></h2><p id="details"></p><div class="end" id="choices"></div></div>
+    <div id="task"><h2 id="job"></h2><p id="progress" role="status"></p><div class="end" id="stop"></div></div>
+  </div>
+</body>
+</html>

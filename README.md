@@ -13,6 +13,27 @@
 5. 選擇共用輸出設定，切換「原圖」與「輸出預覽」比較。畫布會配合螢幕縮放，尺寸與檔案大小來自實際編碼的結果。若檔案變大會顯示增加量。「重設」只還原共用輸出設定。
 6. 可下載選取的圖片，或將全部圖片打包為 `Image4Agent-images.zip`。輸出檔名加上 `-edited`，遇到重名自動加編號。批次處理可取消。清空圖片或關閉分頁前請先下載所需結果。
 
+## 批次與進階工具
+
+- 「調色與浮水印」可調整曝光、色溫、亮度、對比、飽和度及水平或垂直翻轉。文字或圖片浮水印可指定位置、大小、透明度與平鋪。
+- 「容量、命名與 EXIF」可限制單張 JPG 或 WebP 大小。程式降低品質但保留指定尺寸，無法達標時會提示。PNG 請先關閉容量限制。命名以 `{name}` 或 `{n}` 為基礎，可加入 `{date}`（本機檔案修改日期）、前後綴與補零流水號。EXIF 頁可檢視部分拍攝欄位及是否含 GPS 標記。重新編碼不保留原 EXIF。
+- 「拼接」可將多張輸出預覽水平、垂直或格狀排列，指定底色與間距。「分割」可均分、手動調整分割線或尋找貫穿圖片的白色與透明間隔。結果另存為 PNG 或多張 PNG 的 ZIP，最多 100 片。請先檢查自動偵測的線條。
+
+## 影像工作室
+
+1. 「去背換底」可直接用顏色去背，或選人像、物件模型。「放大與降噪」由 waifu2x 提供。只需下載所需的模型包，**保留完整 ZIP**，在工作室按「載入模型 ZIP」。同一份檔案可在 [Model4Agent](https://bricks4agent.japaneast.cloudapp.azure.com/Model4Agent/#images) 試跑。各分頁在記憶體內獨立選檔。下載進度由瀏覽器顯示，選檔後有雜湊驗證與推論進度。取消推論後需重新載入模型。
+2. 先裁切、旋轉，再按「產生預覽」。可拖曳滑桿比較結果，使用擦除、保留、邊緣柔化與收縮／擴張修整遮罩，或替換為單色、模糊及自選背景。透明背景若原本選 JPG，套用時會切換成 PNG。筆刷僅修改目前這張，批次處理會分別建立遮罩。
+3. 放大有 2× 與連做兩次的 4×，降噪有三級，能減輕部分 JPEG 壓縮瑕疵。「插畫、照片、文件」為同一模型搭配不同的原圖混合比例，可調整增強比例。先勾選局部試算並點圖定位，取消勾選後再產生整張預覽。請核對文字和細節，推論可能產生失真。大圖可能需要數分鐘，放大與降噪的成品上限為 1,600 萬像素。記憶體有限時請先裁切。
+4. 選「套用此圖」或「套用全部」後才會變更清單。可按「還原來源」回到開啟的檔案，原檔始終不受影響。主畫面的共用尺寸、調色、浮水印及壓縮設定會再套用至處理結果。需要完整放大倍率時請選「維持原尺寸」。
+
+| 影像模型 | 主要用途 | 獨立 ZIP | 權重授權 |
+| --- | --- | ---: | --- |
+| MODNet INT8 | 人像去背 | [21.0 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-modnet-1.3.0.zip) | Apache-2.0 |
+| U²-NetP | 一般物件去背 | [19.0 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-u2netp-1.3.0.zip) | Apache-2.0 |
+| waifu2x CUnet | 2×、4× 放大，三級降噪與壓縮瑕疵修復 | [34.4 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-waifu2x-1.3.0.zip) | MIT |
+
+以上容量含執行引擎與授權文件。影像包需要支援 WebAssembly SIMD、Web Crypto 和 Worker 的瀏覽器。使用 [index.html#private](index.html#private) 開啟時會隱藏模型下載連結。一般編輯不需要模型包。
+
 ## 格式與尺寸
 
 | 輸出 | 畫質 | 透明區域 |
@@ -40,9 +61,13 @@
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
 - `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。
+- `npm run vendor:vision` 從相鄰的 Model4Agent 1.3.0 更新共用面板和影像程式。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
+- `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立三個影像包。
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English
+
+Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, watermark and rename in batches, inspect EXIF, join images or split a sheet into PNGs. For local image inference, download a model ZIP from the table above and load it **without extracting** in Image4Agent. Only the application ZIP needs extraction. Compare the preview, refine the mask, then apply and export. Fourfold enlargement runs two 2× passes. The same illustration-oriented model powers all three blending presets. Check small text, faces and borders for artifacts. Each pack includes its own runtime and license texts.
 
 Extract the complete ZIP and open `index.html` in a recent Chrome or Edge browser. No server, Node.js or internet connection is required at runtime. Try the built-in image, then choose, drop or paste static JPEG, PNG or WebP files. The first successful import replaces the sample.
 

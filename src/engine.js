@@ -201,7 +201,10 @@ export async function render(source, settings = {}) {
     } else {
       ctx.drawImage(source, sx, sy, sw, sh, 0, 0, dw, dh);
     }
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality / 100));
+    ctx.resetTransform();
+    if(settings.applyAdjust)await settings.applyAdjust(canvas,settings.adjust);
+    const limited=await settings.encodeTarget?.(canvas,mime,quality/100,settings.adjust);
+    const blob = limited || await new Promise(resolve => canvas.toBlob(resolve, mime, quality / 100));
     requireImage(blob && blob.size, '圖片輸出失敗，請縮小輸出尺寸。');
     requireImage(blob.type === mime, '瀏覽器無法輸出此格式，請更換輸出格式。');
     return {blob, width, height};

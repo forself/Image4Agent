@@ -4,12 +4,16 @@
   "sources": [
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/BasicButton/BasicButton.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/BasicButton/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/ColorPicker/ColorPicker.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/ColorPicker/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Icon/Icon.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Icon/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Link/Link.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Link/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/NativeDialog/NativeDialog.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/NativeDialog/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/Progress/Progress.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/Progress/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/data/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/editor/index.js",
@@ -23,6 +27,8 @@
     "../Bricks4Agent/packages/javascript/browser/ui_components/form/NumberInput/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/form/Slider/Slider.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/form/Slider/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/form/TextInput/TextInput.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/form/TextInput/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/form/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/i18n/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/i18n/locales/en.js",
@@ -39,13 +45,14 @@
     "../Bricks4Agent/packages/javascript/browser/ui_components/viz/index.js"
   ],
   "files": {
-    "assets/studio.js": "2eee325aa3a8c0e25cf0e5f8594ff5bfe92a5ab745ab1cd5203ee0e53fbd29f8",
-    "assets/studio.css": "499b05c659916970978c9688b9f8bebba11dcf370640424cf5c5430681df4a02",
-    "index.html": "cbe7d980d9b4f7ba5d53e5356389a2e92de63f8746ff417feaad81e47ad57876",
+    "assets/studio.js": "9a2f8bda1165868fb646f290f85ded8609b4060a05426168480d1ac74a854bde",
+    "assets/studio.css": "e2f3c472d68b37eb6be7d1880c52bcfef3942a5ea87601bf013ef9be940116fe",
+    "index.html": "fc3609a526973b621ac581af908928b5bd9888f4bbcba9bfd39e39c1f9bcdfd1",
+    "licenses/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
     "licenses/Bricks4Agent-MIT.txt": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f",
     "licenses/Apache-2.0.txt": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
     "licenses/Instrument-Sans-OFL.txt": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
     "licenses/esbuild-MIT.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
-    "NOTICE.txt": "3d5be3ecbf3d59341e3ff1540fa2c1f3b21bb5f0524587d8420c89d45e856201"
+    "NOTICE.txt": "8574785b3b9a3d24077b3500cb5153f04709a2173f3ae3713467951c4206f543"
   }
 }

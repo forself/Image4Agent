@@ -6,6 +6,12 @@ import {fileName,createZip} from './archive.js';
 import {cropEditor} from './crop.js';
 import {landscape} from './landscape.js';
 
+import {adjustments,applyAdjust,encodeTarget} from './adjust.js';
+import '../vendor/model4agent/vision/vision.js';
+import '../vendor/model4agent/vision-panel.js';
+import {imageLab} from './vision.js';
+import {layoutTools} from './layout.js';
+
 init();
 const root=document.documentElement;
 const defaults={format:'jpeg',quality:85,resize:'original',width:1280,height:960,allowUpscale:false};
@@ -18,7 +24,13 @@ const visible=(key,show)=>{$(key).hidden=!show;};
 const status=text=>put('status',text);
 const bytes=n=>n>1048575?(n/1048576).toFixed(2)+' MiB':n>1023?(n/1024).toFixed(1)+' KiB':n+' B';
 const dims=o=>o.width+' × '+o.height+' px';
-const settings=item=>({...options,crop:item.crop,rotation:item.rotation});
+const settings=item=>({...options,crop:item.crop,rotation:item.rotation,adjust:adjust.settings(),applyAdjust,encodeTarget});
+const outputName=(item,index)=>adjust.name(item,index,options.format)||fileName(item.file.name,options.format);
+async function renderItem(item){
+  if(item===active&&result)return result;
+  const img=await decode(item.file);
+  try{return await render(img,settings(item));}finally{img.close();}
+}
 const job=dialog('task','Image4Agent',null,e=>{e.preventDefault();aborted=true;});
 button('stop','abort',t('cancel'),()=>{aborted=true;});
 const picker=mount(new FileInput({multiple:true,accept:'image/png,image/jpeg,image/webp',onChange:files=>{
@@ -67,9 +79,43 @@ const bigger=mount(new Checkbox({label:t('allow'),onChange:b=>{options.allowUpsc
 button('reset','resetSettings',t('reset'),reset,'refresh');
 const bulk=button('downloads','saveAll',t('saveAll',{n:0}),batch,'download','primary');
 const one=button('downloads','saveOne',t('download'),()=>{
-  if(result)download(result.blob,fileName(active.file.name,options.format));
+  if(result)download(result.blob,outputName(active,items.indexOf(active)));
 },'download','primary');
+const adjust=adjustments({getActive:()=>active,getFormat:()=>options.format,edit,message});
+const lab=imageLab({getActive:()=>active,getItems:()=>items,commit:applyImages,restore:restoreSource});
+async function applyImages(changes,transparent){
+  const next=[];
+  let size=0,selected;
+  for(const item of items){
+    const blob=changes.get(item);
+    let entry=item;
+    if(blob){
+      const file=new File([blob],item.file.name,{type:blob.type,lastModified:item.file.lastModified});
+      const image=await decode(file);
+      try{
+        entry=previewItem(file,image,item.demo);
+        entry.original=item.original||item.file;
+      }finally{image.close();}
+    }
+    size+=entry.file.size;
+    if(size>MAX)throw Error(t('tooBig'));
+    next.push(entry);if(item===active)selected=entry;
+  }
+  items=next;
+  if(transparent&&options.format==='jpeg'){options.format='png';refresh();}
+  rebuild();await select(selected);
+}
+async function restoreSource(){
+  const item=active;if(!item?.original)return;
+  const file=item.original,bitmap=await decode(file);
+  if(item!==active||!items.includes(item)){bitmap.close();return;}
+  if(items.reduce((n,i)=>n+(i===item?file:i.file).size,0)>MAX){bitmap.close();message(t('restore'),t('tooBig'));return;}
+  const replaced=previewItem(file,bitmap,item.demo);
+  items[items.indexOf(item)]=replaced;rebuild();await select(replaced,bitmap);
+}
+layoutTools({getItems:()=>items,getActive:()=>active,renderItem,download,message});
 function reset(){
+  adjust.reset();
   Object.assign(options,defaults);
   for(const k of ['width','height'])numbers[k].setValue(options[k]);
   bigger.setChecked(false);sizing.setValue('original');quality.setValue(options.quality);
@@ -86,8 +132,9 @@ function refresh(){
 function highlights(){
   for(const item of items){
     item.ui?.element.setAttribute('aria-pressed',String(item===active));
-    if(item.ui)item.ui.element.dataset.edited=String(!!(item.crop||item.rotation));
+    if(item.ui)item.ui.element.dataset.edited=String(!!(item.crop||item.rotation||item.original));
   }
+  lab.update(!!source,!!active?.original);
   const many=items.length>1;
   put('total',t('total',{n:items.length}));
   visible('clear',!!items.length&&!active?.demo);
@@ -284,7 +331,7 @@ async function batch(){
       try{
         const {blob}=i===active?result:await render(bitmap,settings(i));
         size+=blob.size;if(size>MAX)throw new Error(t('tooBig'));
-        entries.push({name:fileName(current,options.format),blob});
+        entries.push({name:outputName(i,index),blob});
       }finally{if(bitmap!==source)bitmap.close();}
     }
     if(aborted)return;

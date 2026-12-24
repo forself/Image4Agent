@@ -1,6 +1,10 @@
 Image4Agent {{VERSION}}
 元件與授權 / Components and licenses
 
+Model4Agent 1.3.0 提供影像模型清單、離線載入與驗證、進度及管理面板，採 MIT。各模型包自行附上權重、推論引擎、授權全文及相依聲明。主程式未內嵌這些權重。
+Model4Agent 1.3.0 supplies the image catalog, offline verification and model controls under MIT. Each optional ZIP includes its own weights, runtime and full license texts. The main application does not embed any weights.
+https://github.com/forself/Model4Agent/tree/v1.3.0
+
 Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。第三方作品各自保留原授權。
 Original Image4Agent code and its procedural landscape sample use the MIT license. Upstream materials retain their own licenses.
 

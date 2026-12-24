@@ -19,6 +19,6 @@ for(const f of names){
   fs.writeFileSync(path.join(dir,f),buf);
   files[f]=sha(buf);
 }
-const csp="default-src 'none'; script-src '"+integrity+"'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
+const csp="default-src 'none'; script-src '"+integrity+"' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
 fs.writeFileSync('dist/web.json',JSON.stringify({integrity,csp,files},null,2)+'\n');
 console.log('Web: '+names.length+' public files. '+integrity);

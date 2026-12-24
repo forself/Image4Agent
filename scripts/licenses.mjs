@@ -10,6 +10,7 @@ const notice=text('NOTICE.txt');
 const lock=JSON.parse(text('bricks.lock.json'));
 const origins=[
   ['LICENSE','LICENSE','Copyright (c) 2026 Image4Agent contributors'],
+  ['licenses/Model4Agent-MIT.txt','vendor/model4agent/LICENSE','MIT License'],
   ['licenses/Bricks4Agent-MIT.txt','../Bricks4Agent/LICENSE','Copyright (c) 2026 Bricks4Agent contributors'],
   ['licenses/Apache-2.0.txt','../Bricks4Agent/licenses/Apache-2.0.txt','Version 2.0, January 2004'],
   ['licenses/Instrument-Sans-OFL.txt','node_modules/@fontsource-variable/instrument-sans/LICENSE','SIL OPEN FONT LICENSE Version 1.1'],
@@ -29,6 +30,8 @@ for(const [file,source,phrase] of origins) {
 }
 for(const phrase of ['元件與授權','Components and licenses','Canvas Path2D','圖示','字型','Original Image4Agent','Bricks4Agent/tree/'+lock.pin,'esbuild','Instrument Sans','Apache License 2.0'])assert(notice.includes(phrase),phrase);
 assert(!notice.includes('{{'));
+assert(notice.includes(text('vendor/model4agent/vision/NOTICES.md')));
+for(const name of ['MODNet','U²-NetP','waifu2x','ONNX Runtime Web'])assert(notice.includes(name),name);
 assert(!lock.sources.some(p=>/vendor\/|refresource\/|RegionMap\//.test(p)));
 const font=data('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2');
 assert(text('assets/studio.css').includes(font.toString('base64')));

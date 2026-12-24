@@ -1,0 +1,48 @@
+#visionTools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cl-space-md);padding-block:var(--cl-space-md);min-height:60px}
+#visionTools .basic-btn--css{border:var(--line);background:var(--cl-paper);padding-inline:var(--cl-space-lg);color:var(--cl-primary-dark)}
+#visionTools .basic-btn--css:hover{background:var(--cl-primary-light)}
+#visionTools #aiRestore{margin-inline-start:auto;color:var(--cl-text-secondary)}
+.cl-native-dialog:has(#imageLab){width:min(96vw,1120px);padding:clamp(12px,2vw,24px)}
+#imageLab{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,37%);gap:var(--cl-space-xl);align-items:start}
+#imageLab>.bar,.lab-end{grid-column:1/-1;flex-wrap:wrap}
+#imageLab p{margin:0}
+.lab-grid,.lab-settings,.lab-controls{display:grid;gap:var(--cl-space-lg);min-width:0}
+.lab-stage{display:grid;place-items:center;overflow:hidden;min-height:200px;border-radius:var(--cl-radius-lg);background:var(--cl-blue-grey-900)}
+#labCanvas{display:block;max-width:100%;max-height:54dvh;width:auto;height:auto;background:repeating-conic-gradient(var(--cl-blue-grey-100) 0 25%,var(--cl-paper) 0 50%) 50% / 20px 20px;touch-action:pan-y}
+#labCanvas[data-pen=true]{touch-action:none;cursor:crosshair}
+.lab-controls .seg{display:flex}
+.lab-controls .seg button{padding:var(--cl-space-sm);min-width:0;white-space:normal;min-height:44px}
+.lab-field{display:grid;grid-template-columns:minmax(75px,auto) minmax(0,1fr);gap:var(--cl-space-md);align-items:center;min-width:0}
+.lab-field>span{font-size:var(--cl-font-size-md);font-weight:600}
+.lab-field input[type=range]{margin:0;width:100%;height:36px;accent-color:var(--cl-primary)}
+.lab-flow{display:flex;gap:var(--cl-space-sm);align-items:center;flex-wrap:wrap}
+.lab-flow>.seg{flex:1 1 200px}
+#labStatus{color:var(--cl-primary);overflow-wrap:anywhere}
+#labStatus[data-error=true]{color:var(--cl-red-900)}
+.lab-end{border-top:var(--line);padding-top:var(--cl-space-lg)}
+#labButtons{justify-content:flex-end;flex:1 1 auto}
+#labApply,#labRun{min-width:100px}
+#labHead{min-height:44px}
+#labPreview{align-self:start}
+.lab-end{position:sticky;bottom:-12px;background:var(--cl-paper);padding-block:var(--cl-space-sm);z-index:3}
+#labCanvas{max-height:clamp(190px,calc(94dvh - 500px),53dvh)}
+#labPreview:has(#labBrush[hidden]) #labCanvas{max-height:50dvh}
+#labBgChoice{min-width:160px;flex:1}
+#labColors .color-picker{min-width:0}
+@media(max-width:820px){
+  #imageLab{grid-template-columns:minmax(0,1fr);gap:var(--cl-space-lg)}
+  #labPreview{position:static}
+  #labCanvas,#labPreview:has(#labBrush[hidden]) #labCanvas{max-height:36dvh}
+  .lab-stage{min-height:100px}
+  .lab-end{position:sticky;bottom:-8px;background:var(--cl-paper);padding-block:var(--cl-space-sm);z-index:3}
+  #labStatus{font-size:var(--cl-font-size-md)}
+  #labButtons .basic-btn--css,#visionTools .basic-btn--css{padding-inline:var(--cl-space-md)}
+  #labButtons{justify-content:flex-start}
+}
+@media(max-width:500px){
+ .lab-settings,.lab-controls,.lab-grid{gap:var(--cl-space-sm)}
+ #visionTools{gap:var(--cl-space-xs)}
+ #visionTools button{font-size:var(--cl-font-size-md)}
+ #labButtons button{flex:1;font-size:var(--cl-font-size-md);padding-inline:var(--cl-space-xs)}
+ #imageLab h2{font-size:var(--cl-font-size-xl)}
+}

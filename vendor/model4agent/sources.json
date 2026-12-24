@@ -1,0 +1,11 @@
+{
+  "project": "https://github.com/forself/Model4Agent",
+  "version": "1.3.0",
+  "files": {
+    "vision/vision.js": "2d9541580c952e2813b7a0b6ec73ca38e2995cc6ec9f06c05e97dd01524c6260",
+    "vision-panel.js": "6c334961be044e8962d8baef71d282a47f93b7ef5b1ac753216471d3068575bb",
+    "vision-panel.css": "bcfcdd70d7574ee2a3f342373b5c60a92107b708fe97505603da45f6837f9a42",
+    "vision/NOTICES.md": "1ba8cd42d0f2a70e6b8110f8f2a2176042988af7b0c0f801425952d4b051b9fb",
+    "LICENSE": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68"
+  }
+}

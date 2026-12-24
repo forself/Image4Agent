@@ -83,6 +83,8 @@ header .tools{gap:24px}
 }
 #source{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dimensions{white-space:nowrap}
+#adjustTools{grid-column:1/-1;min-height:44px}
+#queueHead{flex-wrap:wrap}
 #queueHead{margin-block:12px 4px;min-height:44px}
 #total{font-size:var(--cl-font-size-xl)}
 #queue{display:flex;overflow-anchor:none;gap:10px;position:relative;overflow:auto;padding:4px;min-height:80px;margin-inline:-4px;scrollbar-width:thin}

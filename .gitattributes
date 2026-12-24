@@ -2,3 +2,4 @@
 *.woff2 binary
 *.png binary
 *.zip binary
+vendor/model4agent/** -text

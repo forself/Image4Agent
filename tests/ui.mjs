@@ -70,7 +70,9 @@ async function guard(ctx, page, row, url) {
       const directives = row.csp.split(';').map(d => d.trim().split(/\s+/));
       const sources = directives.filter(([key]) => key === 'script-src' || key === 'script-src-elem');
       assert(sources.some(([key]) => key === 'script-src'), 'Missing script-src response policy');
-      for (const [key, ...values] of sources) assert.deepEqual(values, ["'" + integrity + "'"], key);
+      for (const [key, ...values] of sources) assert.deepEqual(values, ["'" + integrity + "'", "'wasm-unsafe-eval'"], key);
+      assert.deepEqual(directives.find(([key])=>key==='worker-src'),['worker-src','blob:']);
+      assert.deepEqual(directives.find(([key])=>key==='connect-src'),['connect-src',"'none'"]);
       assert.equal(await page.locator('script[src="./assets/studio.js"]').getAttribute('integrity'), integrity);
     }
     assert.deepEqual(row.sha256, expectedHashes, 'Entry page, JavaScript or stylesheet differs from this build');

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Image4Agent · 圖片工具箱</title>
   <meta name="description" content="直接在瀏覽器批次轉換 JPG、PNG、WebP，壓縮、調整尺寸、裁切及旋轉圖片。可離線使用。">
@@ -33,8 +33,9 @@
         <div id="stage"><canvas id="preview" width="1440" height="900" role="img"></canvas></div>
         <div class="bar caption"><span id="source"></span><span id="dimensions"></span></div>
       </section>
+      <div id="visionTools"></div>
       <div id="queueHead" class="bar">
-        <h2 id="total"></h2><div class="tools" id="batch"></div>
+        <h2 id="total"></h2><div id="layoutTools"></div><div class="tools" id="batch"></div>
       </div>
       <div id="queue" role="group" aria-label="圖片清單"></div>
     </section>
@@ -60,6 +61,7 @@
         <div id="upscale" hidden></div>
         <p class="hint" id="sizeHelp"></p>
       </div>
+      <div id="adjustTools"></div>
       <div class="result">
         <div class="bar"><h3 data-t="result"></h3><span id="change"></span></div>
         <div id="bytes" class="metrics"><span id="inputBytes"></span><span id="before"></span><span id="after"></span></div>
@@ -75,10 +77,45 @@
   <div id="dialogs" hidden>
     <div id="guide">
       <h2 data-t="guide"></h2>
-      <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li></ol>
+      <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol>
       <p data-t="limits"></p><p data-t="safety"></p>
       <div class="end" id="dismiss"></div>
     </div>
+    <section id="imageLab">
+      <div class="bar" id="labHead"><h2 data-t="ai"></h2><div id="labDismiss"></div></div>
+      <div class="lab-grid" id="labPreview">
+        <div class="lab-stage"><canvas id="labCanvas" role="img" aria-label="圖片處理比較"></canvas></div>
+        <div id="labCompare" class="lab-field" hidden><span data-t="compare"></span></div>
+        <div class="lab-controls" id="labBrush" hidden>
+          <div class="seg" id="labPens"></div>
+          <div class="lab-field" id="labRadius"><span data-t="brush"></span></div>
+          <div class="lab-field" id="labSoft"><span data-t="soft"></span></div>
+          <div class="lab-field" id="labEdge"><span data-t="edge"></span></div>
+          <div id="labTrim"></div>
+        </div>
+        <p class="hint" id="labHint"></p>
+      </div>
+      <div class="lab-settings">
+        <div id="labPanel"></div>
+        <div id="labRemove" class="lab-controls">
+          <div id="labMethod" class="seg"></div>
+          <div id="labKey" class="lab-controls" hidden>
+            <div id="labKeyColor"></div><div class="lab-field" id="labTolerance"><span data-t="tolerance"></span></div>
+          </div>
+          <div id="labBg" class="lab-flow"><div id="labBgChoice"></div><div id="labColors" hidden></div><div id="labUpload" hidden></div></div>
+        </div>
+        <div id="labEnhance" class="lab-controls" hidden>
+          <div id="labProfile" class="seg"></div>
+          <div class="lab-field" id="labStrength"><span data-t="strength"></span></div>
+          <div id="labScale" class="seg"></div>
+          <div id="labLevel" class="seg"></div>
+          <div id="labArea"></div>
+          <p class="hint" data-t="large"></p>
+        </div>
+        <p class="hint" data-t="order"></p>
+      </div>
+      <div class="bar lab-end"><div id="labStatus" role="status"></div><div class="lab-flow" id="labButtons"></div></div>
+    </section>
     <div id="cropper">
       <div class="bar"><h2 data-t="crop"></h2><div id="cropReset"></div></div>
       <div class="cropstage"><canvas id="selection" tabindex="0" aria-describedby="cropHint"></canvas></div>

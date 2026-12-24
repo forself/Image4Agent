@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 const repo=path.resolve('../Bricks4Agent');
 const kit=path.join(repo,'packages/javascript/browser/ui_components');
-const pin='0420b3d591e5db1d57f0452f74f56726f21326d0';
+const pin='ee5c5c882294a029f85a058a17fcdc97366bf59a';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
 const read=p=>fs.readFileSync(p);
@@ -18,7 +18,7 @@ function write(file,bytes){
   else {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
 }
 assert.equal(git('rev-parse','HEAD'),pin);
-assert.equal(git('status','--porcelain','--',kit),'');
+assert.equal(git('status','--porcelain','--',kit,'LICENSE','licenses'),'');
 for(const file of fs.readdirSync('src')){
   const src=read('src/'+file).toString();
   assert(!/<svg|<style|\.innerHTML|eval\(|\sstyle=|\son\w+=["']|javascript:|\bfetch\(|XMLHttpRequest|localStorage|indexedDB/i.test(src),file);
@@ -47,6 +47,22 @@ const composed=css+'\n'+read('src/studio.css').toString().replace('FONT_SOURCE',
 const styles=await build({stdin:{contents:composed,loader:'css'},write:false,minify:true,charset:'utf8'});
 write('assets/studio.css',styles.outputFiles[0].contents);
 write('index.html',read('src/index.html'));
-write('NOTICE.txt',['src/notices.txt','LICENSE','licenses/Apache-2.0.txt',face+'LICENSE','node_modules/esbuild/LICENSE.md'].map(p=>read(p).toString().trim()).join('\n\n')+'\n');
+// Fail on new dependencies until their redistribution requirements have been reviewed.
+const emitted=Object.keys(Object.values(output.metafile.outputs)[0].inputs);
+for(const file of emitted)assert((file.startsWith('src/')||file.startsWith('../Bricks4Agent/packages/javascript/browser/ui_components/'))&&!/\/(?:vendor|refresource|RegionMap)\//.test(file),file);
+const original=file=>read(file).toString().replaceAll('\r\n','\n').trim()+'\n';
+const texts=[original('LICENSE')];
+for(const [name,file] of [
+  ['Bricks4Agent-MIT',path.join(repo,'LICENSE')],
+  ['Apache-2.0',path.join(repo,'licenses/Apache-2.0.txt')],
+  ['Instrument-Sans-OFL',face+'LICENSE'],
+  ['esbuild-MIT','node_modules/esbuild/LICENSE.md']
+]){
+  const license=original(file);
+  texts.push(license);
+  write('licenses/'+name+'.txt',license);
+}
+const notice=original('src/notices.txt').replace('{{BRICKS_PIN}}',pin);
+write('NOTICE.txt',[notice,...texts].join('\n'));
 write('bricks.lock.json',JSON.stringify({pin,version,sources,files},null,2)+'\n');
 console.log('Bricks4Agent',pin,'·',sources.length,'modules ·',Object.keys(files).length,'assets');

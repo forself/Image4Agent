@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import JSZip from 'jszip';
+
+const data=file=>fs.readFileSync(file);
+const text=file=>data(file).toString().replaceAll('\r\n','\n').trim();
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const notice=text('NOTICE.txt');
+const lock=JSON.parse(text('bricks.lock.json'));
+const origins=[
+  ['LICENSE','LICENSE','Copyright (c) 2026 Image4Agent contributors'],
+  ['licenses/Bricks4Agent-MIT.txt','../Bricks4Agent/LICENSE','Copyright (c) 2026 Bricks4Agent contributors'],
+  ['licenses/Apache-2.0.txt','../Bricks4Agent/licenses/Apache-2.0.txt','Version 2.0, January 2004'],
+  ['licenses/Instrument-Sans-OFL.txt','node_modules/@fontsource-variable/instrument-sans/LICENSE','SIL OPEN FONT LICENSE Version 1.1'],
+  ['licenses/esbuild-MIT.txt','node_modules/esbuild/LICENSE.md','Evan Wallace']
+];
+assert.equal(JSON.parse(text('package.json')).license,'MIT');
+assert.deepEqual(fs.readdirSync('licenses').sort(),origins.slice(1).map(row=>row[0].slice('licenses/'.length)).sort());
+for(const [file,source,phrase] of origins) {
+  assert.equal(text(file),text(source),file);
+  assert(text(file).includes(phrase),phrase);
+  assert(notice.includes(text(file)),file+' must have its full text in NOTICE.txt');
+}
+for(const phrase of ['元件與授權','Components and licenses','Canvas Path2D','圖示','字型','Original Image4Agent','Bricks4Agent/tree/'+lock.pin,'esbuild','Instrument Sans','Apache License 2.0'])assert(notice.includes(phrase),phrase);
+assert(!notice.includes('{{'));
+assert(!lock.sources.some(p=>/vendor\/|refresource\/|RegionMap\//.test(p)));
+const font=data('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2');
+assert(text('assets/studio.css').includes(font.toString('base64')));
+assert(!/https?:\/\//.test(text('index.html')));
+if(process.argv.includes('--zip')){
+ const archive=data('dist/Image4Agent.zip');
+ const zip=await JSZip.loadAsync(archive,{checkCRC32:true});
+ const members=[...new Set([...Object.keys(lock.files),'README.md','LICENSE','bricks.lock.json'])].sort();
+ assert.deepEqual(Object.keys(zip.files).sort(),members);
+ for(const name of members)assert.deepEqual(await zip.file(name).async('nodebuffer'),data(name),name);
+ for(const folder of ['downloads','dist']){
+   assert.equal(hash(data(folder+'/Image4Agent.zip')),hash(archive));
+   assert.equal(text(folder+'/Image4Agent.zip.sha256'),hash(archive)+'  Image4Agent.zip');
+ }
+ console.log('Verified all '+members.length+' ZIP entries, CRC, SHA-256 and public copies.');
+}
+console.log('Verified MIT, Bricks4Agent MIT, Apache 2.0, Instrument Sans OFL, esbuild MIT and bilingual notices.');

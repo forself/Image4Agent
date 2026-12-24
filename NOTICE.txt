@@ -1,27 +1,52 @@
 Image4Agent 0.1.0
 元件與授權 / Components and licenses
 
-Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。本授權不取代下列上游專案的授權。
-Original Image4Agent code and its procedural landscape sample use the MIT license. This does not relicense any upstream materials.
+Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。第三方作品各自保留原授權。
+Original Image4Agent code and its procedural landscape sample use the MIT license. Upstream materials retain their own licenses.
 
-介面元件及樣式引用 forself/Bricks4Agent 公開元件入口與主題。固定版本如下，該快照未附獨立的根目錄授權檔。對外再散布須先確認相應使用權。
-UI components and styles from the Bricks4Agent public component entry and theme. This snapshot has no separate root license file. Confirm redistribution rights before publishing.
-https://github.com/forself/Bricks4Agent/tree/0420b3d591e5db1d57f0452f74f56726f21326d0
+介面元件與主題經由 Bricks4Agent 公開入口打包，採 MIT 授權。未包含地圖、圖磚、Leaflet 或 html2canvas。
+UI components and theme from Bricks4Agent are bundled via its public entry under MIT. Maps, tiles, Leaflet and html2canvas are excluded.
+https://github.com/forself/Bricks4Agent/tree/ee5c5c882294a029f85a058a17fcdc97366bf59a
 
-圖示由 Bricks4Agent Icon 以 Canvas 繪製，包含 Google Material Design Icons，使用 Apache License 2.0。另有 Image4Agent 自製裁切、旋轉圖示。
-Icons rendered via Bricks4Agent include Google Material Design Icons under Apache License 2.0. The crop and rotation icons are original.
+圖示使用 Google Material Design Icons，採 Apache License 2.0。Bricks4Agent 改以 Canvas Path2D 繪製部分圖示，色票亦參考 Material Design。裁切與旋轉圖示為 Image4Agent 原創。
+Bricks4Agent adapts selected Google Material Design Icons for Canvas Path2D rendering and references the Material Design palette, under Apache License 2.0. The crop and rotation icons are original.
 https://github.com/google/material-design-icons
 
-英文字型 Instrument Sans，採 SIL Open Font License 1.1 授權。
-Instrument Sans by the Instrument Sans Project Authors, SIL Open Font License 1.1.
+英文字型為 Instrument Sans，隨附未改動的 Fontsource 拉丁字集 WOFF2，採 SIL Open Font License 1.1。
+Instrument Sans by the Instrument Sans Project Authors, SIL Open Font License 1.1. The Fontsource Latin WOFF2 is embedded unchanged.
 https://github.com/Instrument/instrument-sans
 
-建置工具 esbuild 及其產生的輔助程式碼採 MIT 授權。以下依序為 Image4Agent、Material Design Icons、Instrument Sans、esbuild 授權原文。
-Build tooling and helper code from esbuild use the MIT license. Original licenses for Image4Agent, Material Design Icons, Instrument Sans and esbuild follow.
+建置工具 esbuild 和產生的輔助程式採 MIT 授權。JSZip 僅用於建立與測試離線包，Playwright 僅用於測試，兩者皆未打包進瀏覽器程式。
+The build tool esbuild and its generated helpers use the MIT license. JSZip is used for packaging and testing, and Playwright for testing. Neither is bundled in the browser application.
+
+依序附上 Image4Agent、Bricks4Agent、Google Material Design Icons、Instrument Sans 與 esbuild 的授權原文。
+The license texts below cover Image4Agent, Bricks4Agent, Google Material Design Icons, Instrument Sans and esbuild, in that order.
 
 MIT License
 
 Copyright (c) 2026 Image4Agent contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 Bricks4Agent contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

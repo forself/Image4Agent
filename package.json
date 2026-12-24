@@ -7,14 +7,18 @@
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "verify": "node scripts/build.mjs --check",
+    "verify": "node scripts/build.mjs --check && npm run audit:licenses",
     "test": "npm run pack && node tests/engine.mjs && node tests/archive.mjs && node tests/interaction.mjs && node tests/ui.mjs",
-    "pack": "npm run verify && node scripts/release.mjs"
+    "pack": "npm run verify && node scripts/release.mjs",
+    "audit:licenses": "node scripts/licenses.mjs",
+    "release:files": "npm run verify && node scripts/release.mjs --publish-files && node scripts/licenses.mjs --zip && node scripts/web.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "5.3.1",
     "esbuild": "0.28.2",
     "jszip": "3.10.1",
     "playwright": "1.57.0"
-  }
+  },
+  "repository": "github:forself/Image4Agent",
+  "homepage": "https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/"
 }

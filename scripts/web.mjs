@@ -1,0 +1,24 @@
+// Produce the public tree only. Browsers restrict integrity attributes on file://.
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const dir='dist/web';
+const sha=(b,enc='hex')=>createHash('sha256').update(b).digest(enc);
+const integrity='sha256-'+sha(fs.readFileSync('assets/studio.js'),'base64');
+const names=['index.html','assets/studio.js','assets/studio.css','LICENSE','NOTICE.txt','downloads/Image4Agent.zip','downloads/Image4Agent.zip.sha256'];
+const files={};
+for(const f of names){
+  let buf=fs.readFileSync(f);
+  if(f==='index.html'){
+    const html=buf.toString();
+    assert.equal(html.split('<script defer').length,2);
+    buf=Buffer.from(html.replace('<script defer','<script integrity="'+integrity+'" defer'));
+  }
+  fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});
+  fs.writeFileSync(path.join(dir,f),buf);
+  files[f]=sha(buf);
+}
+const csp="default-src 'none'; script-src '"+integrity+"'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
+fs.writeFileSync('dist/web.json',JSON.stringify({integrity,csp,files},null,2)+'\n');
+console.log('Web: '+names.length+' public files. '+integrity);

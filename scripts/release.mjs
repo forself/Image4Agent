@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 
 const zip=new JSZip();
-const files=['index.html','assets/studio.js','assets/studio.css','README.md','LICENSE','NOTICE.txt','bricks.lock.json'];
+const files=['index.html','assets/studio.js','assets/studio.css','README.md','LICENSE','NOTICE.txt','bricks.lock.json',...fs.readdirSync('licenses').sort().map(n=>'licenses/'+n)];
 const lock=JSON.parse(fs.readFileSync('bricks.lock.json'));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 for(const name of files){
@@ -19,3 +19,7 @@ fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/Image4Agent.zip',content);
 fs.writeFileSync('dist/Image4Agent.zip.sha256',hash(content)+'  Image4Agent.zip\n');
 console.log('Image4Agent.zip',content.length,hash(content));
+if(process.argv.includes('--publish-files')){
+  fs.mkdirSync('downloads',{recursive:true});
+  for(const file of ['Image4Agent.zip','Image4Agent.zip.sha256'])fs.copyFileSync('dist/'+file,'downloads/'+file);
+}

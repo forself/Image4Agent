@@ -1,5 +1,5 @@
 {
-  "pin": "0420b3d591e5db1d57f0452f74f56726f21326d0",
+  "pin": "ee5c5c882294a029f85a058a17fcdc97366bf59a",
   "version": "0.28.2",
   "sources": [
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/BasicButton/BasicButton.js",
@@ -42,6 +42,10 @@
     "assets/studio.js": "95bfb79726b88f6d329d6ce084ac54fddc80e30b6e816ae3b9ca9b51379d757a",
     "assets/studio.css": "499b05c659916970978c9688b9f8bebba11dcf370640424cf5c5430681df4a02",
     "index.html": "049cad170fb28ce11d8d07ce002e6e61eb3675111dfaa92a4b8b25573866d62e",
-    "NOTICE.txt": "8cc8ab4e2b5798fd124b38a904798eec6e6c2422c19d1f0dadf7e6ef8ff6b343"
+    "licenses/Bricks4Agent-MIT.txt": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f",
+    "licenses/Apache-2.0.txt": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
+    "licenses/Instrument-Sans-OFL.txt": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
+    "licenses/esbuild-MIT.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+    "NOTICE.txt": "9942f7a743d7b5e9f76660d19db5b21999d70bf99cb517c41a31e69f3c9825b6"
   }
 }

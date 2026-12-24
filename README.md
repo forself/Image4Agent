@@ -1,5 +1,7 @@
 # Image4Agent
 
+[線上使用](https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/) · [離線 ZIP](https://github.com/forself/Image4Agent/releases/latest/download/Image4Agent.zip) · [SHA-256](https://github.com/forself/Image4Agent/releases/latest/download/Image4Agent.zip.sha256) · [Bricks4Agent 工具箱](https://bricks4agent.japaneast.cloudapp.azure.com/)
+
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
 ## 開始使用
@@ -27,16 +29,17 @@
 
 沒有上傳、分析追蹤、遠端字型或持久化儲存。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
 
-原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。這份通知列出所用的 Bricks4Agent 版本，其上游快照無根目錄授權檔，對外散布前應確認使用權。
+原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/ee5c5c882294a029f85a058a17fcdc97366bf59a/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。各份原文亦獨立保存於離線包的 `licenses/` 目錄。
 
 ## 開發與驗證
 
 下列步驟只用於從原始碼重建或執行自動測試。離線 ZIP 已包含建置完成的網頁。
 
-- 原始碼目錄與 Bricks4Agent 並列，固定提交 `0420b3d591e5db1d57f0452f74f56726f21326d0`。請使用 Node.js 22 以上及本機 Chrome、Edge。
+- 原始碼目錄與 Bricks4Agent 並列，固定提交 `ee5c5c882294a029f85a058a17fcdc97366bf59a`。請使用 Node.js 22 以上及本機 Chrome、Edge。
 - `npm ci` 安裝開發工具，`npm run build` 從元件庫公開入口產生瀏覽器程式與主題。瀏覽器只需讀取 HTML、一份 JS 及一份 CSS。
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
+- `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English

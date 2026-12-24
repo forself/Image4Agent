@@ -1,15 +1,86 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import JSZip from 'jszip';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = path.join(root, 'output/playwright');
-const quick = process.argv.includes('--quick');
+// --url tests only the specified HTTPS release. No files are uploaded.
+// --sri-local rehearses the deployment-only markup and CSP on loopback.
+const { values: { quick, url: requested, 'sri-local': rehearsal } } = parseArgs({
+  options: { quick: { type: 'boolean' }, url: { type: 'string' }, 'sri-local': { type: 'boolean' } },
+});
+const live = requested === undefined ? null : new URL(requested);
+if (live) {
+  assert(!rehearsal, 'Choose either --url or --sri-local');
+  assert.equal(live.protocol, 'https:');
+  assert(!live.username && !live.password && !live.search && !live.hash);
+  assert(live.pathname.endsWith('/') || live.pathname.endsWith('/index.html'), 'Use a directory ending in / or an index.html URL');
+}
+const digest = data => createHash('sha256').update(data).digest('hex');
+const files = ['index.html', 'assets/studio.js', 'assets/studio.css'];
+const expectedFiles = Object.fromEntries(await Promise.all(files.map(async file =>
+  [file, await readFile(path.join(root, file))])));
+// Only the deployed HTML carries SRI. file:// must also work when the browser
+// gives adjacent local files distinct opaque origins.
+const integrity = 'sha256-' + createHash('sha256').update(expectedFiles['assets/studio.js']).digest('base64');
+if (live || rehearsal) {
+  const html = expectedFiles['index.html'].toString('utf8');
+  assert.equal(html.match(/<script defer/g)?.length, 1, 'Missing or ambiguous script declaration');
+  expectedFiles['index.html'] = html.replace('<script defer', '<script integrity="' + integrity + '" defer');
+}
+const expectedHashes = Object.fromEntries(files.map(file => [file, digest(expectedFiles[file])]));
+
+// Guard navigation and the entire editing session. No extra resource (even a
+// same-origin script) may be fetched. Ignore search strings in diagnostics.
+async function guard(ctx, page, row, url) {
+  const expected = new Map(files.map(file => [file === 'index.html' ? url : new URL(file, url).href, file]));
+  const pending = [];
+  const offline = url.startsWith('file:');
+  row.blocked = [];
+  row.sha256 = {};
+  await ctx.route(/^https?:/, route => {
+    const req = route.request();
+    if (!offline && req.method() === 'GET' && !req.redirectedFrom() && expected.has(req.url())) {
+      return route.continue();
+    }
+    const u = new URL(req.url());
+    row.blocked.push({ method: req.method(), type: req.resourceType(), origin: u.origin,
+      path: u.pathname.slice(0, 120), hasQuery: !!u.search });
+    if (u.origin !== new URL(url).origin) row.external.push(u.origin);
+    return route.abort();
+  });
+  page.on('request', req => row.requests.push(new URL(req.url()).pathname.split('/').pop() || '/'));
+  page.on('response', res => {
+    const file = expected.get(res.url());
+    if ((live || rehearsal) && file === 'index.html') row.csp = res.headers()['content-security-policy'] || '';
+    if (res.status() >= 400) row.errors.push(res.status() + ' ' + res.url());
+    if (file) pending.push(res.body().then(bytes => { row.sha256[file] = digest(bytes); })
+      .catch(err => row.errors.push('Cannot verify ' + file + ': ' + err.message)));
+  });
+  return async () => {
+    await Promise.all(pending);
+    if (live || rehearsal) {
+      const directives = row.csp.split(';').map(d => d.trim().split(/\s+/));
+      const sources = directives.filter(([key]) => key === 'script-src' || key === 'script-src-elem');
+      assert(sources.some(([key]) => key === 'script-src'), 'Missing script-src response policy');
+      for (const [key, ...values] of sources) assert.deepEqual(values, ["'" + integrity + "'"], key);
+      assert.equal(await page.locator('script[src="./assets/studio.js"]').getAttribute('integrity'), integrity);
+    }
+    assert.deepEqual(row.sha256, expectedHashes, 'Entry page, JavaScript or stylesheet differs from this build');
+    assert.deepEqual(row.blocked, [], 'Unexpected requests were blocked');
+    assert.deepEqual(row.external, []);
+    assert.deepEqual(row.errors, []);
+  };
+}
+const localRoot = rehearsal ? path.join(root, 'dist/web') : root;
+const localPolicy = rehearsal ? JSON.parse(await readFile(path.join(root, 'dist/web.json'), 'utf8')).csp : null;
 const viewports = [
   ['chrome', 1440, 900], ['msedge', 1024, 768],
   ['chrome', 768, 1024], ['msedge', 390, 844],
@@ -19,7 +90,8 @@ const server = createServer(async (req, res) => {
   const file = req.url === '/' ? 'index.html' : req.url.slice(1);
   try {
     if (!/^(assets\/)?[\w.-]+\.\w+$/.test(file)) throw Error();
-    const body = await readFile(path.join(root, file));
+    const body = await readFile(path.join(localRoot, file));
+    if (rehearsal && file === 'index.html') res.setHeader('Content-Security-Policy', localPolicy);
     res.writeHead(200, { 'Content-Type': mime[file.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(body);
   } catch {
@@ -99,7 +171,7 @@ async function download(page, locator) {
   return { name: result.suggestedFilename(), bytes: await readFile(await result.path()) };
 }
 
-async function inspect(page, bytes, ext, rotated, dimensions = rotated ? [60, 60] : [40, 28]) {
+async function inspect(page, bytes, ext, turns, dimensions = turns ? [60, 60] : [40, 28]) {
   if (ext === 'jpg') assert.equal(bytes.readUInt16BE(0), 0xffd8);
   else assert.equal(ext === 'png' ? bytes.toString('ascii', 1, 4) : bytes.toString('ascii', 8, 12), ext.toUpperCase());
   const info = await page.evaluate(async data => {
@@ -113,7 +185,10 @@ async function inspect(page, bytes, ext, rotated, dimensions = rotated ? [60, 60
     const red = (x, y) => g.getImageData(x, y, 1, 1).data[0] > 128;
     return [c.width, c.height, red(4, 4), red(c.width - 5, 4), red(4, c.height - 5)];
   }, Array.from(bytes));
-  assert.deepEqual(info, [...dimensions, true, rotated, !rotated]);
+  // Red on the left, cyan on the right. Probe three corners after decoding
+  // the actual download to distinguish all four orientations.
+  const expected = [[true, false, true], [true, true, false], [false, true, false], [false, false, true]];
+  assert.deepEqual(info, [...dimensions, ...expected[Number(turns)]]);
   return info.slice(0, 2);
 }
 
@@ -124,7 +199,8 @@ async function exercise(page, row, url) {
   const click = selector => row.width <= 1024 ? page.locator(selector).tap() : page.locator(selector).click();
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   await page.addInitScript(observeStartup);
-  await page.goto(url);
+  await page.goto(url, { timeout: 45000 });
+  assert.equal(page.url(), url);
   await ready();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(750);
@@ -136,7 +212,8 @@ async function exercise(page, row, url) {
   })));
   row.overflow = await overflow();
   await shot('initial');
-  assert.equal(row.online, row.mode === 'http');
+  assert.equal(row.online, /^https?:/.test(url));
+  assert(row.lcp > 0 && row.ready > 0 && row.fcp > 0);
   assert.ok(row.preview > 0);
   await click('#guideBtn');
   await page.locator('#guide').waitFor({ state: 'visible' });
@@ -154,11 +231,25 @@ async function exercise(page, row, url) {
   await picks.first().click();
   await ready();
   const ext = row.channel === 'chrome' ? 'webp' : 'png';
+  const checkExport = async (name, format, expected, turns = 0) => {
+    await ready();
+    const file = await download(page, page.locator('#saveOne'));
+    assert.equal(file.name, '同名-edited.' + format);
+    const size = await inspect(page, file.bytes, format, turns, expected);
+    assert.deepEqual(await page.locator('#preview').evaluate(c => [c.width, c.height]), size);
+    row.exports.push({ name, format, size, bytes: file.bytes.length });
+    return file.bytes;
+  };
+  row.exports = [];
   await click('#fmt-' + ext);
   await ready();
   await click('#rotate');
   await ready();
   await click('#crop');
+  for (const [preset, expected] of [[2, [60, 45]], [3, [60, 34]], [4, [60, 80]]]) {
+    await click('#ratio' + preset);
+    assert.deepEqual(await page.locator('#pixels input').evaluateAll(fields => fields.slice(2).map(f => Number(f.value))), expected);
+  }
   await click('#ratio1');
   assert.equal(await page.inputValue('#pixel-w'), '60');
   assert.equal(await page.inputValue('#pixel-h'), '60');
@@ -201,6 +292,13 @@ async function exercise(page, row, url) {
   await ready();
   const remaining = await download(page, page.locator('#saveOne'));
   await inspect(page, remaining.bytes, ext, false);
+  const other = ext === 'png' ? 'webp' : 'png';
+  await click('#fmt-' + other);
+  const converted = await checkExport('convert', other, [40, 28]);
+  for (let turns = 1; turns <= 4; turns++) {
+    await click('#rotate');
+    await checkExport('rotate' + turns * 90, other, turns % 2 ? [28, 40] : [40, 28], turns % 4);
+  }
   await click('#fmt-jpeg');
   await ready();
   const slider = page.locator('#qualityRange');
@@ -208,13 +306,47 @@ async function exercise(page, row, url) {
   await slider.press('ArrowLeft');
   await ready();
   assert.equal(await page.textContent('#qualityValue'), (quality - 1) + '%');
-  await click('#mode [role=combobox]');
-  await page.getByRole('option', { name: /指定寬度/ }).click();
-  await page.locator('#width input').first().fill('20');
+  const medium = await checkExport('quality84', 'jpg', [40, 28]);
+  await slider.press('End');
+  const high = await checkExport('quality100', 'jpg', [40, 28]);
+  assert(!medium.equals(high), 'JPEG quality must affect encoded data');
+  const resize = async (name, w, h) => {
+    await click('#mode [role=combobox]');
+    await page.getByRole('option', { name }).click();
+    if (w) await page.locator('#width input').fill(String(w));
+    if (h) await page.locator('#height input').fill(String(h));
+  };
+  await resize(/指定寬度/, 20);
+  const jpg = await checkExport('width', 'jpg', [20, 14]);
+  row.resized = row.exports.at(-1).size;
+  await resize(/指定高度/, null, 21);
+  await checkExport('height', 'jpg', [30, 21]);
+  await resize(/限制最大寬高/, 28, 16);
+  await checkExport('fit', 'jpg', [23, 16]);
+  await page.locator('#width input').fill('80');
+  await page.locator('#height input').fill('80');
+  await checkExport('upscaleOff', 'jpg', [40, 28]);
+  await click('#upscale label');
+  await checkExport('upscaleOn', 'jpg', [80, 56]);
+  await resize(/指定寬高/, 28, 16);
+  await checkExport('exact', 'jpg', [28, 16]);
+  await click('#resetSettings');
+  await checkExport('reset', 'jpg', [40, 28]);
+  assert.equal(await slider.inputValue(), '85');
+  assert.equal(await page.locator('#upscale input').isChecked(), false);
+  // Re-import the JPEG and WebP encoded in this run.
+  const webp = ext === 'webp' ? remaining.bytes : converted;
+  await page.locator('input[type=file]').first().setInputFiles([
+    { name: '第二張.jpg', mimeType: 'image/jpeg', buffer: jpg },
+    { name: '第三張.webp', mimeType: 'image/webp', buffer: webp },
+  ]);
+  await picks.nth(2).waitFor({ state: 'visible' });
   await ready();
-  const jpg = await download(page, page.locator('#saveOne'));
-  assert.equal(jpg.name, '同名-edited.jpg');
-  row.resized = await inspect(page, jpg.bytes, 'jpg', false, [20, 14]);
+  assert.deepEqual(await page.locator('#preview').evaluate(c => [c.width, c.height]), [20, 14]);
+  await picks.nth(2).click();
+  await ready();
+  assert.deepEqual(await page.locator('#preview').evaluate(c => [c.width, c.height]), [40, 28]);
+  row.inputs = ['png', 'jpg', 'webp'];
   await click('#clear');
   await click('#ok');
   await page.waitForFunction(() => document.querySelector('#kind').textContent === '範例圖片');
@@ -232,13 +364,16 @@ async function exercise(page, row, url) {
 }
 
 await mkdir(out, { recursive: true });
-const temp = await mkdtemp(path.join(tmpdir(), 'image4agent-ui-'));
+const temp = (live || quick || rehearsal) ? null : await mkdtemp(path.join(tmpdir(), 'image4agent-ui-'));
 const rows = [];
+const modes = [];
 try {
-  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  const modes = [['http', origin + '/']];
-  if (!quick) modes.push(await offlineIndex(temp));
+  if (live) modes.push(['online', live.href]);
+  else {
+    await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+    modes.push([rehearsal ? 'sri' : 'http', 'http://127.0.0.1:' + server.address().port + '/']);
+    if (temp) modes.push(await offlineIndex(temp));
+  }
   for (const channel of ['chrome', 'msedge']) {
     const browser = await chromium.launch({ channel });
     try {
@@ -246,27 +381,22 @@ try {
         if (channel !== engine || (quick && ![390, 1440].includes(width))) continue;
         for (const [mode, url] of modes) {
           const row = { id: mode + '-' + width, channel, mode, width, height, requests: [], external: [], errors: [] };
+          if (live) row.url = url;
           rows.push(row);
           const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: width <= 1024,
-            isMobile: width <= 1024, offline: mode !== 'http', acceptDownloads: true, serviceWorkers: 'block' });
-          await ctx.route(/^https?:/, route => {
-            const target = new URL(route.request().url());
-            if (mode === 'http' && target.origin === origin) return route.continue();
-            row.external.push(target.origin);
-            return route.abort();
-          });
+            isMobile: width <= 1024, offline: url.startsWith('file:'), acceptDownloads: true, serviceWorkers: 'block' });
           const page = await ctx.newPage();
-          page.on('request', req => row.requests.push(new URL(req.url()).pathname.split('/').pop() || '/'));
+          const verifySession = await guard(ctx, page, row, url);
           page.on('pageerror', err => row.errors.push(err.message));
           page.on('console', msg => { if (msg.type() === 'error') row.errors.push(msg.text()); });
-          page.on('response', res => { if (res.status() >= 400) row.errors.push(res.status() + ' ' + res.url()); });
           try {
             await exercise(page, row, url);
+            await verifySession();
             await rm(path.join(out, row.id + '-failure.png'), { force: true });
             console.log(row.id, 'PASS', 'CLS', row.cls, 'LCP', row.lcp, 'ready', row.ready);
           } catch (err) {
             row.failure = err.stack;
-            console.error(row.id, row.errors, err.message);
+            console.error(row.id, row.errors, row.blocked, err.message);
             await page.screenshot({ path: path.join(out, row.id + '-failure.png'), fullPage: true }).catch(() => {});
           } finally {
             await ctx.close();
@@ -278,8 +408,10 @@ try {
     }
   }
 } finally {
-  server.close();
-  await rm(temp, { recursive: true, force: true });
-  await writeFile(path.join(out, quick ? 'quick.json' : 'report.json'), JSON.stringify(rows, null, 2) + '\n');
+  if (server.listening) server.close();
+  if (temp) await rm(temp, { recursive: true, force: true });
+  const prefix = live ? 'online' : rehearsal ? 'sri' : '';
+  const report = [prefix, quick ? 'quick' : ''].filter(Boolean).join('-') || 'report';
+  await writeFile(path.join(out, report + '.json'), JSON.stringify(rows, null, 2) + '\n');
 }
-assert.equal(rows.filter(r => !r.failure).length, quick ? 2 : 8);
+assert.equal(rows.filter(r => !r.failure).length, (quick ? 2 : viewports.length) * modes.length);

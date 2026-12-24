@@ -1,6 +1,6 @@
 {
   "name": "image4agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Offline batch image conversion, compression, crop, resize and rotation for the browser",
@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "verify": "node scripts/build.mjs --check && npm run audit:licenses",
     "test": "npm run pack && node tests/engine.mjs && node tests/archive.mjs && node tests/interaction.mjs && node tests/ui.mjs",
+    "test:web": "npm run release:files && node tests/ui.mjs --sri-local",
     "pack": "npm run verify && node scripts/release.mjs",
     "audit:licenses": "node scripts/licenses.mjs",
     "release:files": "npm run verify && node scripts/release.mjs --publish-files && node scripts/licenses.mjs --zip && node scripts/web.mjs"

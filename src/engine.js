@@ -183,9 +183,9 @@ export async function render(source, settings = {}) {
     if (rotation === 180) ctx.setTransform(-1, 0, 0, -1, width, height);
     if (rotation === 270) ctx.setTransform(0, -1, 1, 0, 0, height);
     const [dw, dh] = rotation % 180 ? [height, width] : [width, height];
-    // When enlarging a subrectangle, drawImage can sample pixels just outside
-    // its edges. Isolate it first, so excluded content cannot bleed back in.
-    if ((dw > sw || dh > sh) && (sw < source.width || sh < source.height)) {
+    // Both upsampling and downsampling can sample outside the crop.
+    // Isolate it at native resolution before applying either filter.
+    if ((dw !== sw || dh !== sh) && (sw < source.width || sh < source.height)) {
       // Another ImageBitmap crop could apply the original EXIF rotation twice.
       const region = document.createElement('canvas');
       region.width = sw;

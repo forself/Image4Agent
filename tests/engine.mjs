@@ -98,6 +98,32 @@ try {
     pixel(enlarged, 0, 0, g);
     pixel(enlarged, 0, 159, g);
     enlarged.close();
+
+    // Odd, off-grid crop edges expose downsampling filters that read outside the crop.
+    canvas.width = 500;
+    canvas.height = 450;
+    ctx.fillStyle = 'red';
+    ctx.fillRect(0, 0, 500, 450);
+    ctx.fillStyle = 'lime';
+    ctx.fillRect(5, 2, 257, 235);
+    // Decode a real PNG. Browsers may use different filters for canvas-backed bitmaps.
+    const bordered = await decode(await new Promise(resolve => canvas.toBlob(resolve)));
+    for (const [width, height, rotation] of [
+      [129, 118, 0], [26, 24, 0], [118, 129, 90], [129, 235, 180], [118, 257, 270]
+    ]) {
+      const {decoded} = await roundtrip(bordered, {
+        format: 'png', crop: {x: 5/500, y: 2/450, w: 257/500, h: 235/450},
+        resize: 'exact', width, height, rotation
+      });
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(decoded, 0, 0);
+      const pixels = ctx.getImageData(0, 0, width, height).data;
+      decoded.close();
+      ok(pixels.every((value, i) => value === g[i % 4]),
+        'crop bleed at ' + width + 'x' + height + ', rotation ' + rotation);
+    }
+    bordered.close();
+
     const {decoded: jpeg, blob: jpg} = await roundtrip(source, {format: 'jpeg', quality: 92});
     pixel(jpeg, 72, 48, white, 6);
     jpeg.close();

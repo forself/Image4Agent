@@ -15,7 +15,12 @@ const origins=[
   ['licenses/Instrument-Sans-OFL.txt','node_modules/@fontsource-variable/instrument-sans/LICENSE','SIL OPEN FONT LICENSE Version 1.1'],
   ['licenses/esbuild-MIT.txt','node_modules/esbuild/LICENSE.md','Evan Wallace']
 ];
-assert.equal(JSON.parse(text('package.json')).license,'MIT');
+const pkg=JSON.parse(text('package.json'));
+assert.equal(pkg.license,'MIT');
+assert.equal(JSON.parse(text('package-lock.json')).packages[''].version,pkg.version);
+assert(notice.startsWith('Image4Agent '+pkg.version+'\n'));
+assert(text('index.html').includes('Image4Agent · '+pkg.version+'<'));
+assert(text('README.md').includes('Bricks4Agent/blob/'+lock.pin+'/LICENSE'));
 assert.deepEqual(fs.readdirSync('licenses').sort(),origins.slice(1).map(row=>row[0].slice('licenses/'.length)).sort());
 for(const [file,source,phrase] of origins) {
   assert.equal(text(file),text(source),file);

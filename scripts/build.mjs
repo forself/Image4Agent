@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 const repo=path.resolve('../Bricks4Agent');
 const kit=path.join(repo,'packages/javascript/browser/ui_components');
-const pin='ee5c5c882294a029f85a058a17fcdc97366bf59a';
+const pin='4bedb0b9cd8443a9666b8565d7e87f34af1d1be8';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
 const read=p=>fs.readFileSync(p);
@@ -46,7 +46,8 @@ const font=read(face+'files/instrument-sans-latin-wght-normal.woff2');
 const composed=css+'\n'+read('src/studio.css').toString().replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
 const styles=await build({stdin:{contents:composed,loader:'css'},write:false,minify:true,charset:'utf8'});
 write('assets/studio.css',styles.outputFiles[0].contents);
-write('index.html',read('src/index.html'));
+const appVersion=JSON.parse(read('package.json')).version;
+write('index.html',read('src/index.html').toString().replace('{{VERSION}}',appVersion));
 // Fail on new dependencies until their redistribution requirements have been reviewed.
 const emitted=Object.keys(Object.values(output.metafile.outputs)[0].inputs);
 for(const file of emitted)assert((file.startsWith('src/')||file.startsWith('../Bricks4Agent/packages/javascript/browser/ui_components/'))&&!/\/(?:vendor|refresource|RegionMap)\//.test(file),file);
@@ -62,7 +63,7 @@ for(const [name,file] of [
   texts.push(license);
   write('licenses/'+name+'.txt',license);
 }
-const notice=original('src/notices.txt').replace('{{BRICKS_PIN}}',pin);
+const notice=original('src/notices.txt').replace('{{VERSION}}',appVersion).replace('{{BRICKS_PIN}}',pin);
 write('NOTICE.txt',[notice,...texts].join('\n'));
 write('bricks.lock.json',JSON.stringify({pin,version,sources,files},null,2)+'\n');
 console.log('Bricks4Agent',pin,'·',sources.length,'modules ·',Object.keys(files).length,'assets');

@@ -90,9 +90,19 @@ try{
   await mode(3);await page.fill('#width input','90');await page.fill('#height input','90');await ready();
   assert.deepEqual(await size(),[90,55]);
   await mode(4);await ready();assert.deepEqual(await size(),[90,90]);
-  await page.fill('#height input','');await page.waitForFunction(()=>document.documentElement.dataset.ready==='error');
-  assert(await page.isDisabled('#saveAll'));assert(await page.isDisabled('#saveOne'));
+  for(const draft of ['', '321abc', '-1', '333.3', '16385']){
+    await page.fill('#height input',draft);
+    await page.press('#height input','Enter');
+    await page.press('#height input','ArrowUp');
+    await page.press('#height input','Tab');
+    await page.waitForFunction(()=>document.documentElement.dataset.ready==='error');
+    assert.equal(await page.inputValue('#height input'),draft);
+    assert(await page.isDisabled('#saveAll'));assert(await page.isDisabled('#saveOne'));
+  }
   await page.fill('#height input','120');await ready();assert.deepEqual(await size(),[90,120]);
+  await page.press('#height input','ArrowDown');await ready();assert.deepEqual(await size(),[90,119]);
+  await page.fill('#width input','73');await page.press('#width input','ArrowUp');await ready();
+  assert.deepEqual(await size(),[74,119]);
   await tap('resetSettings');await ready();assert.deepEqual(await size(),[180,110]);
   await insert('drop',80);
   await page.evaluate(()=>document.querySelector('#abort').click());

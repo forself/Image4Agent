@@ -24,10 +24,22 @@ export function button(host,id,text,action,icon,variant='text'){
   return b;
 }
 export function number(host,text,value,min,change){
-  const n=mount(new NumberInput({min,max:16384,showButtons:false,value,onChange:change}),host);
+  const liveSize=host==='width'||host==='height',max=16384;
+  const n=mount(new NumberInput({min,max,showButtons:false,value,onChange:change,
+    preserveInvalidDraft:liveSize}),host);
   n.input.inputMode='numeric';
   n.input.setAttribute('aria-label',text);
   n.input.autocomplete='off';
+  // NumberInput steps from its last committed value. Adopt the visible size first.
+  if(liveSize)n.input.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
+    const draft=n.input.value;
+    if(event.isComposing||!/^\d+$/.test(draft)||Number(draft)<min||Number(draft)>max){
+      event.stopImmediatePropagation();
+      return;
+    }
+    n.setValue(Number(draft));
+  },true);
   return n;
 }
 export function icon(host,name,size=18){

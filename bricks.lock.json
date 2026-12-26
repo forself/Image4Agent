@@ -45,14 +45,15 @@
     "../Bricks4Agent/packages/javascript/browser/ui_components/viz/index.js"
   ],
   "files": {
-    "assets/studio.js": "833648ba5cf876699d0ec08253381a0d3b32636442824070ed0982efe3916c00",
+    "assets/studio.js": "8625bbde01504ce829deed4ca2c62e544089d00d2397a54c6e5412279213c2c6",
     "assets/studio.css": "5e4a8ee4b176d6289ffc33ed23447c77a1b87b0f02d811b4b69c5982f116d206",
-    "index.html": "d1e595ecd1e15c7643d8b9865d1ac4d36368d959743546ba002b3cf32a9b288c",
+    "index.html": "66c62a026da2162db6669d6591a986e1078bfb4ba8ec9bd9d0e83ac021e3d3d3",
     "licenses/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
+    "licenses/BiRefNet-MIT.txt": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb",
     "licenses/Bricks4Agent-MIT.txt": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f",
     "licenses/Apache-2.0.txt": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
     "licenses/Instrument-Sans-OFL.txt": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
     "licenses/esbuild-MIT.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
-    "NOTICE.txt": "6ffe2647b7c1b649f9ca5577f77b04e5444c570108ec4f0314138c1ba4c9e4b0"
+    "NOTICE.txt": "31a8f359aba3cf7b4ae76af49fee8c3a3c9d302754f0168cb64b909ac76b0002"
   }
 }

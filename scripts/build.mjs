@@ -62,6 +62,7 @@ const original=file=>read(file).toString().replaceAll('\r\n','\n').trim()+'\n';
 const texts=[original('LICENSE')];
 for(const [name,file] of [
   ['Model4Agent-MIT','vendor/model4agent/LICENSE'],
+  ['BiRefNet-MIT','vendor/model4agent/vision/licenses/BiRefNet-MIT.txt'],
   ['Bricks4Agent-MIT',path.join(repo,'LICENSE')],
   ['Apache-2.0',path.join(repo,'licenses/Apache-2.0.txt')],
   ['Instrument-Sans-OFL',face+'LICENSE'],

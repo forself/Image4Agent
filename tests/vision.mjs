@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {mkdir,readFile,readdir} from 'node:fs/promises';
+import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
 import {resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
@@ -7,38 +8,55 @@ import {chromium} from 'playwright';
 
 // --portrait optionally supplies a local 512 × 512 NASA astronaut fixture for
 // checking actual head, background and accessory coverage in the two PP masks.
-const {values:{root,url,portrait,width:onlyWidth,packages}}=parseArgs({options:{
-  root:{type:'string'},url:{type:'string'},portrait:{type:'string'},width:{type:'string'},packages:{type:'string'}
+const {values:{root,url,portrait,width:onlyWidth,packages,'objects-only':objectsOnly,photo,'sri-local':rehearsal}}=parseArgs({options:{
+  root:{type:'string'},url:{type:'string'},portrait:{type:'string'},width:{type:'string'},packages:{type:'string'},
+  'objects-only':{type:'boolean'},photo:{type:'string'},'sri-local':{type:'boolean'}
 }});
+assert([root,url,rehearsal].filter(Boolean).length<=1,'Choose only one of --root, --url and --sri-local');
+assert(!photo||objectsOnly,'--photo requires --objects-only');
 const project=fileURLToPath(new URL('../',import.meta.url));
 const packs=packages?resolve(packages):fileURLToPath(new URL('../../Model4Agent/dist/vision/',import.meta.url));
 const names=await readdir(packs);
-const target=url?new URL(url):pathToFileURL(resolve(root||project,'index.html'));
+const policy=rehearsal?JSON.parse(await readFile(resolve(project,'dist/web.json'),'utf8')):null;
+const expectedVersion=JSON.parse(await readFile(resolve(project,'package.json'),'utf8')).version;
+const server=rehearsal?createServer(async(req,res)=>{
+  const type={'/':'text/html','/assets/studio.js':'text/javascript','/assets/studio.css':'text/css'}[req.url];
+  if(!type||req.method!=='GET')return res.writeHead(404).end();
+  try{
+    const file=req.url==='/'?'index.html':req.url.slice(1);
+    const body=await readFile(resolve(project,'dist/web',file));
+    if(file==='index.html')res.setHeader('Content-Security-Policy',policy.csp);
+    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'}).end(body);
+  }catch{res.writeHead(500).end();}
+}):null;
+if(server)await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
+const online=url||rehearsal;
+const target=server?new URL('http://127.0.0.1:'+server.address().port+'/'):url?new URL(url):pathToFileURL(resolve(root||project,'index.html'));
 if(url){
   assert(!root&&target.protocol==='https:'&&!target.search&&!target.hash&&!target.username&&!target.password);
   assert(target.pathname.endsWith('/')||target.pathname.endsWith('/index.html'));
 }
-const out=resolve(project,'output/playwright/vision-'+(url?'web':root?'zip':'file'));
+const out=resolve(project,'output/playwright/'+(objectsOnly?'objects-':'vision-')+(url?'web':rehearsal?'sri':root?'zip':'file'));
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch(process.env.CHROMIUM_SHELL?
   {executablePath:process.env.CHROMIUM_SHELL}:{channel:'msedge'});
 try{
-  const views=[[1440,900],[768,1024],[390,844],[320,740]];
+  const views=[[1366,900],[768,1024],[390,844],[320,740],[1440,900]];
   const chosen=onlyWidth?views.filter(([width])=>String(width)===onlyWidth):views.slice(0,3);
   assert(chosen.length,'Unknown viewport width');
   for(const [width,height] of chosen)await exercise(width,height);
-}finally{await browser.close();}
+}finally{server?.close();await browser.close();}
 
 async function exercise(width,height){
   const touch=width<1000;
-  const page=await browser.newPage({viewport:{width,height},offline:!url,isMobile:touch,hasTouch:touch,serviceWorkers:'block'});
+  const page=await browser.newPage({viewport:{width,height},offline:!online,isMobile:touch,hasTouch:touch,serviceWorkers:'block'});
   const errors=[],allowed=[target.href,...['assets/studio.js','assets/studio.css'].map(p=>new URL(p,target).href)];
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.route(/^https?:/,route=>{
+  await page.context().route(/^https?:/,route=>{
     const req=route.request();
-    if(url&&req.method()==='GET'&&allowed.includes(req.url()))return route.continue();
+    if(online&&req.method()==='GET'&&!req.redirectedFrom()&&allowed.includes(req.url()))return route.continue();
     errors.push(req.url());return route.abort();
   });
   const shot=name=>page.screenshot({path:resolve(out,width+'-'+name+'.png')});
@@ -114,7 +132,10 @@ async function exercise(width,height){
       let min=255,max=0;
       for(let i=3;i<data.length;i+=4){min=Math.min(min,data[i]);max=Math.max(max,data[i]);}
       const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data))).join(',');
-      return {size:[w,h],corner:[...data.slice(0,4)],center:[...data.slice(center,center+4)],min,max,hash};
+      const alpha=new Uint8Array(w*h);
+      for(let i=0;i<alpha.length;i++)alpha[i]=data[4*i+3];
+      const mask=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',alpha)),x=>x.toString(16).padStart(2,'0')).join('');
+      return {size:[w,h],corner:[...data.slice(0,4)],center:[...data.slice(center,center+4)],min,max,hash,mask};
     });
   }
   async function run(w,h){
@@ -164,8 +185,71 @@ async function exercise(width,height){
   async function pick(index){
     await press(page.locator('.pick').nth(index));await ready();
   }
+  async function exerciseObjects(input){
+    const primary='u2netp',precision='birefnet-lite-512';
+    const report={width,height,touch,protocol:target.protocol,browser:browser.version(),version:expectedVersion,runs:[]};
+    await upload('pickFiles',[input]);await page.locator('.entry .remove').waitFor();await ready();
+    const original=await sample('preview');
+    assert(Math.max(...original.size)<=1120,'Use a test photo up to 1120px so preview and export dimensions match');
+    for(const id of [primary,precision]){
+      await open('openCutout');
+      assert.equal(await selected(),primary,'U²-NetP must be the initial object model');
+      if(id===precision){
+        const old=await run(...original.size);
+        assert.equal(old.mask,report.runs[0].mask);
+        await verifySwitch(primary,precision);
+      }
+      const started=Date.now();
+      await load('object',id);
+      const loaded=Date.now();
+      assert.equal(await page.locator('#vpModel').getAttribute('data-bricks-mounted'),'Dropdown');
+      assert.equal(await page.locator('#vpLoad').getAttribute('data-bricks-mounted'),'BasicButton');
+      assert.equal(await page.locator('.vp a:visible').count(),1);
+      const result=await run(...original.size);
+      assert(result.min<10&&result.max>240,'invalid object alpha range for '+id);
+      assert.notEqual(result.mask,original.mask);
+      assert.equal(await page.locator('#vpProgress').evaluate(e=>e.value),100);
+      await shot(id);
+      const row={id,size:result.size,mask:result.mask,min:result.min,max:result.max,loadMs:loaded-started,previewMs:Date.now()-loaded};
+      report.runs.push(row);
+      await click('labApply');await exit();
+      assert.equal((await sample('preview')).hash,result.hash,'applied image must match preview');
+      const [download]=await Promise.all([page.waitForEvent('download'),click('saveOne')]);
+      const png=await readFile(await download.path());
+      assert.equal(png.toString('ascii',1,4),'PNG');
+      const saved=await page.evaluate(async encoded=>{
+        const image=await createImageBitmap(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))]));
+        const w=image.width,h=image.height,ctx=new OffscreenCanvas(w,h).getContext('2d');
+        ctx.drawImage(image,0,0);image.close();
+        const rgba=ctx.getImageData(0,0,w,h).data,alpha=new Uint8Array(w*h);
+        for(let i=0;i<alpha.length;i++)alpha[i]=rgba[4*i+3];
+        const mask=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',alpha)),x=>x.toString(16).padStart(2,'0')).join('');
+        return {size:[w,h],mask};
+      },png.toString('base64'));
+      assert.deepEqual(saved,{size:result.size,mask:result.mask},'exported PNG alpha must match preview');
+      await restore(original.hash);await check();
+      console.log(width,id,'real ZIP, preview, apply, PNG alpha, restore PASS',row);
+    }
+    assert.notEqual(report.runs[0].mask,report.runs[1].mask);
+    await open('openCutout');assert.equal(await selected(),precision,'keep selected model on reopen');
+    await load('object',primary);
+    assert.equal((await run(...original.size)).mask,report.runs[0].mask,'switching back changed U²-NetP output');
+    await click('vpUnload');assert.equal(await panel.getAttribute('data-active-id'),'');
+    assert(await page.isDisabled('#labApply'));await click('labClose');await exit();await check();
+    await writeFile(resolve(out,width+'-objects.json'),JSON.stringify({...report,errors},null,2)+'\n');
+    console.log(width,target.protocol,'object models, switching, unload, privacy PASS');
+  }
   try{
-    await page.goto(target.href);await ready();await click('fmt-png');await ready();
+    const response=await page.goto(target.href);await ready();
+    assert((await page.textContent('footer')).includes('Image4Agent · '+expectedVersion),'Unexpected Image4Agent release');
+    if(online){
+      const sri=await page.locator('script[src="./assets/studio.js"]').getAttribute('integrity');
+      assert(sri?.startsWith('sha256-'));
+      const csp=response.headers()['content-security-policy'];
+      assert(csp.includes("script-src '"+sri+"' 'wasm-unsafe-eval'"));
+      assert(csp.includes("connect-src 'none'")&&csp.includes('worker-src blob:'));
+    }
+    await click('fmt-png');await ready();
     // Synthetic silhouettes and deterministic grain only. No external images.
     const fixtures=await page.evaluate(()=>[[152,160],[49,43],[16,16]].map(([w,h],i)=>{
       const c=document.createElement('canvas');c.width=w;c.height=h;
@@ -182,6 +266,7 @@ async function exercise(width,height){
       g.putImageData(im,0,0);return c.toDataURL().split(',')[1];
     }));
     const files=fixtures.map((s,i)=>({name:'fixture-'+i+'.png',mimeType:'image/png',buffer:Buffer.from(s,'base64')}));
+    if(objectsOnly)return await exerciseObjects(photo?resolve(photo):files[0]);
     await upload('pickFiles',files.slice(0,2));
     await page.waitForFunction(()=>document.querySelectorAll('.pick').length===2);await ready();
     const original=await sample('preview');assert.deepEqual(original.size,[152,160]);
@@ -197,8 +282,10 @@ async function exercise(width,height){
     assert.equal(keyed.corner[3],0);assert.equal(keyed.center[3],128);
     await page.locator('#labCompare input').press('Home');assert.equal((await sample()).corner[3],255);
     await page.locator('#labCompare input').press('End');assert.equal((await sample()).hash,keyed.hash);
-    await click('lab-erase');await stroke();assert.equal((await sample()).center[3],0);
-    await click('lab-recover');await stroke();assert.deepEqual((await sample()).center,keyed.center);
+    await click('lab-erase');await page.locator('#lab-erase[aria-pressed=true]').waitFor();
+    await stroke();assert.equal((await sample()).center[3],0);
+    await click('lab-recover');await page.locator('#lab-recover[aria-pressed=true]').waitFor();
+    await stroke();assert.deepEqual((await sample()).center,keyed.center);
     await click('labClear');assert.equal((await sample()).hash,keyed.hash);
     const soft=page.locator('#labSoft input'),edge=page.locator('#labEdge input');
     await soft.press('ArrowRight');assert.notEqual((await sample()).hash,keyed.hash);
@@ -230,18 +317,18 @@ async function exercise(width,height){
     console.log(width,'invalid ZIP, key, compare, erase/recover, background, PNG, restore PASS');
 
     const masks=new Set();
-    for(const id of ['u2netp','modnet','ppmatting-v2','ppmatting']){
+    for(const id of ['u2netp','birefnet-lite-512','modnet','ppmatting-v2','ppmatting']){
       if(id==='modnet'&&portrait){
         await upload('pickFiles',resolve(portrait));
         await page.waitForFunction(()=>document.querySelectorAll('.pick').length===3);await ready();
         assert.deepEqual((await sample('preview')).size,[512,512]);
       }
-      const kind=id==='u2netp'?'object':'portrait',photo=portrait&&kind==='portrait';
+      const kind=['u2netp','birefnet-lite-512'].includes(id)?'object':'portrait',photo=portrait&&kind==='portrait';
       const before=await sample('preview');
       await open('openCutout');await click('vp-'+kind);await load(kind,id);
-      if(id==='ppmatting-v2'){
+      if(id==='ppmatting-v2'||id==='u2netp'){
         await run(...before.size);
-        await verifySwitch(id,'ppmatting');
+        await verifySwitch(id,id==='u2netp'?'birefnet-lite-512':'ppmatting');
       }
       const result=await run(...before.size);
       if(await page.isChecked('#labTrim input'))await press(page.locator('#labTrim .checkbox'));
@@ -267,7 +354,7 @@ async function exercise(width,height){
       await restore(before.hash);
       console.log(width,id,'mask, commit, restore PASS');
     }
-    assert.equal(masks.size,portrait?4:2);
+    assert.equal(masks.size,portrait?5:3);
     if(portrait){
       await press(page.locator('.entry .remove').nth(2));await ready();await pick(0);
       assert.equal((await sample('preview')).hash,original.hash);
@@ -319,7 +406,7 @@ async function exercise(width,height){
       console.log(width,target.protocol,id,'partial, 2x batch, 4x, 3 denoise levels, cancel, no extra requests PASS');
     }
     assert.equal(outputs.size,10,'enhancement models must produce distinct results');
-    console.log(width,target.protocol,'six model archives, same-category switches, output and privacy PASS');
+    console.log(width,target.protocol,'seven model archives, same-category switches, output and privacy PASS');
   }catch(error){
     await shot('failure');
     console.error(width,errors,await page.locator('#vpStatus,#labStatus,#labHint').allTextContents());

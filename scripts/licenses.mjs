@@ -11,6 +11,7 @@ const lock=JSON.parse(text('bricks.lock.json'));
 const origins=[
   ['LICENSE','LICENSE','Copyright (c) 2026 Image4Agent contributors'],
   ['licenses/Model4Agent-MIT.txt','vendor/model4agent/LICENSE','MIT License'],
+  ['licenses/BiRefNet-MIT.txt','vendor/model4agent/vision/licenses/BiRefNet-MIT.txt','Copyright (c) 2024 ZhengPeng'],
   ['licenses/Bricks4Agent-MIT.txt','../Bricks4Agent/LICENSE','Copyright (c) 2026 Bricks4Agent contributors'],
   ['licenses/Apache-2.0.txt','../Bricks4Agent/licenses/Apache-2.0.txt','Version 2.0, January 2004'],
   ['licenses/Instrument-Sans-OFL.txt','node_modules/@fontsource-variable/instrument-sans/LICENSE','SIL OPEN FONT LICENSE Version 1.1'],
@@ -31,10 +32,13 @@ for(const [file,source,phrase] of origins) {
 for(const phrase of ['元件與授權','Components and licenses','Canvas Path2D','圖示','字型','Original Image4Agent','Bricks4Agent/tree/'+lock.pin,'esbuild','Instrument Sans','Apache License 2.0'])assert(notice.includes(phrase),phrase);
 assert(!notice.includes('{{'));
 assert(notice.includes(text('vendor/model4agent/vision/NOTICES.md')));
-for(const name of ['MODNet','U²-NetP','waifu2x','PP-MattingV2','PP-Matting','Swin-UNet Photo','ONNX Runtime Web'])assert(notice.includes(name),name);
+for(const name of ['MODNet','U²-NetP','BiRefNet Lite 512','waifu2x','PP-MattingV2','PP-Matting','Swin-UNet Photo','ONNX Runtime Web'])assert(notice.includes(name),name);
+assert.equal(hash(data('vendor/model4agent/vision/licenses/BiRefNet-MIT.txt')),'92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb');
 const vendor = JSON.parse(text('vendor/model4agent/sources.json'));
 assert(notice.includes('Model4Agent '+vendor.version));
 await import('../vendor/model4agent/vision/vision.js');
+assert.deepEqual(globalThis.Model4AgentVision.catalog.filter(m=>m.kind==='object').map(m=>m.id),
+  ['u2netp','birefnet-lite-512'],'Keep U²-NetP as the default object model');
 for (const model of globalThis.Model4AgentVision.catalog) {
   assert(text('README.md').includes(']('+model.url+')'),model.id+' download missing');
   assert(text('assets/studio.js').includes(model.sha256),model.id+' missing from offline build');

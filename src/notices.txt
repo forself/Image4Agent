@@ -1,9 +1,9 @@
 Image4Agent {{VERSION}}
 元件與授權 / Components and licenses
 
-Model4Agent 1.4.0 提供影像模型清單、離線載入與驗證、進度及管理面板，採 MIT。各模型包自行附上權重、推論引擎、授權全文及相依聲明。主程式未內嵌這些權重。
-Model4Agent 1.4.0 supplies the image catalog, offline verification and model controls under MIT. Each optional ZIP includes its own weights, runtime and full license texts. The main application does not embed any weights.
-https://github.com/forself/Model4Agent/tree/v1.4.0
+Model4Agent 1.5.0 提供影像模型清單、離線載入與驗證、進度及管理面板，採 MIT。各模型包自行附上權重、推論引擎、授權全文及相依聲明。主程式未內嵌這些權重。
+Model4Agent 1.5.0 supplies the image catalog, offline verification and model controls under MIT. Each optional ZIP includes its own weights, runtime and full license texts. The main application does not embed any weights.
+https://github.com/forself/Model4Agent/tree/v1.5.0
 
 Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。第三方作品各自保留原授權。
 Original Image4Agent code and its procedural landscape sample use the MIT license. Upstream materials retain their own licenses.
@@ -23,5 +23,5 @@ https://github.com/Instrument/instrument-sans
 建置工具 esbuild 和產生的輔助程式採 MIT 授權。JSZip 僅用於建立與測試離線包，Playwright 僅用於測試，兩者皆未打包進瀏覽器程式。
 The build tool esbuild and its generated helpers use the MIT license. JSZip is used for packaging and testing, and Playwright for testing. Neither is bundled in the browser application.
 
-依序附上 Image4Agent、Bricks4Agent、Google Material Design Icons、Instrument Sans 與 esbuild 的授權原文。
-The license texts below cover Image4Agent, Bricks4Agent, Google Material Design Icons, Instrument Sans and esbuild, in that order.
+依序附上 Image4Agent、Model4Agent、BiRefNet Lite 512、Bricks4Agent、Google Material Design Icons、Instrument Sans 與 esbuild 的授權原文。
+The license texts below cover Image4Agent, Model4Agent, BiRefNet Lite 512, Bricks4Agent, Google Material Design Icons, Instrument Sans and esbuild, in that order.

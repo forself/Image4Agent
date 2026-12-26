@@ -21,21 +21,23 @@
 
 ## 影像工作室
 
-1. 「去背換底」可直接用顏色去背，或選人像、物件模型。「人像去背」及「放大與降噪」可再選模型。請先選用途和型號，確認大小及說明。只需下載所需的模型包，**保留完整 ZIP**，在工作室按「載入模型 ZIP」。同一份檔案可在 [Model4Agent](https://bricks4agent.japaneast.cloudapp.azure.com/Model4Agent/#images) 試跑。各分頁在記憶體內獨立選檔。下載進度由瀏覽器顯示，選檔後有雜湊驗證與推論進度。取消推論後需重新載入模型。
-2. 先裁切、旋轉，再按「產生預覽」。可拖曳滑桿比較結果，使用擦除、保留、邊緣柔化與收縮／擴張修整遮罩，或替換為單色、模糊及自選背景。透明背景若原本選 JPG，套用時會切換成 PNG。筆刷僅修改目前這張，批次處理會分別建立遮罩。
-3. waifu2x CUnet 偏重插畫，4× 由兩次 2× 完成。Swin-UNet Photo 使用照片專用權重，能原生放大 2× 或 4×。兩款都可選三級降噪。「完整、均衡、柔和」指定增強比例（100%、65%、35%），其餘保留原圖，可再用滑桿調整。切換模型後請載入對應的 ZIP 並重新預覽。先勾選局部試算並點圖定位，取消勾選後再產生整張預覽。請核對文字和細節，推論可能產生失真。大圖可能需要數分鐘，放大與降噪的成品上限為 1,600 萬像素。記憶體有限時請先裁切。
-4. 選「套用此圖」或「套用全部」後才會變更清單。可按「還原來源」回到開啟的檔案，原檔始終不受影響。主畫面的共用尺寸、調色、浮水印及壓縮設定會再套用至處理結果。需要完整放大倍率時請選「維持原尺寸」。
+1. 「去背換底」可直接用顏色去背，或選人像、物件模型。「人像去背」、「物件去背」及「放大與降噪」都可再選模型。請先選用途和型號，確認大小及說明。只需下載所需的模型包，**保留完整 ZIP**，在工作室按「載入模型 ZIP」。同一份檔案可在 [Model4Agent](https://bricks4agent.japaneast.cloudapp.azure.com/Model4Agent/#images) 試跑。各分頁在記憶體內獨立選檔。下載進度由瀏覽器顯示，選檔後有雜湊驗證與推論進度。取消推論後需重新載入模型。
+2. 物件去背預設使用 **U²-NetP**，適合手機、快速預覽或批次處理。若背景和目標物難以分開，請改選 **BiRefNet Lite 512** 省記憶體版，載入它的 ZIP 再按「產生預覽」。這個版本用 512 × 512 推論，將遮罩還原到輸入圖片尺寸，比 U²-NetP 需要更多時間與記憶體。建議先試一張，裝置資源有限時可換回 U²-NetP。切換後舊的預覽會清除。
+3. 先裁切、旋轉，再按「產生預覽」。可拖曳滑桿比較結果，使用擦除、保留、邊緣柔化與收縮／擴張修整遮罩，或替換為單色、模糊及自選背景。透明背景若原本選 JPG，套用時會切換成 PNG。筆刷僅修改目前這張，批次處理會分別建立遮罩。
+4. waifu2x CUnet 偏重插畫，4× 由兩次 2× 完成。Swin-UNet Photo 使用照片專用權重，能原生放大 2× 或 4×。兩款都可選三級降噪。「完整、均衡、柔和」指定增強比例（100%、65%、35%），其餘保留原圖，可再用滑桿調整。切換模型後請載入對應的 ZIP 並重新預覽。先勾選局部試算並點圖定位，取消勾選後再產生整張預覽。請核對文字和細節，推論可能產生失真。大圖可能需要數分鐘，放大與降噪的成品上限為 1,600 萬像素。記憶體有限時請先裁切。
+5. 選「套用此圖」或「套用全部」後才會變更清單。可按「還原來源」回到開啟的檔案，原檔始終不受影響。主畫面的共用尺寸、調色、浮水印及壓縮設定會再套用至處理結果。需要完整放大倍率時請選「維持原尺寸」。
 
 | 影像模型 | 主要用途 | 獨立 ZIP | 權重授權 |
 | --- | --- | ---: | --- |
 | MODNet INT8 | 輕量人像去背 | [21.0 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-modnet-1.3.0.zip) | Apache-2.0 |
 | PP-MattingV2 | 人像去背，優先考量速度 | [48.8 MiB](https://github.com/forself/Model4Agent/releases/download/v1.4.0/Model4Agent-ppmatting-v2-1.4.0.zip) | Apache-2.0 |
 | PP-Matting | 人像去背，優先考量邊緣細節 | [108.5 MiB](https://github.com/forself/Model4Agent/releases/download/v1.4.0/Model4Agent-ppmatting-1.4.0.zip) | Apache-2.0 |
-| U²-NetP | 一般物件去背 | [19.0 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-u2netp-1.3.0.zip) | Apache-2.0 |
+| U²-NetP | 物件去背，輕量預設 | [19.0 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-u2netp-1.3.0.zip) | Apache-2.0 |
+| BiRefNet Lite 512 | 物件去背，省記憶體版 | [104.5 MiB](https://github.com/forself/Model4Agent/releases/download/v1.5.0/Model4Agent-birefnet-lite-512-1.5.0.zip) | MIT |
 | waifu2x CUnet | 插畫 2×、兩次 2× 放大與三級降噪 | [34.4 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-waifu2x-1.3.0.zip) | MIT |
 | Swin-UNet Photo | 照片原生 2×、4× 放大與三級降噪 | [104.8 MiB](https://github.com/forself/Model4Agent/releases/download/v1.4.0/Model4Agent-swin-photo-1.4.0.zip) | MIT |
 
-新版可載入原有三款 1.3.0 模型 ZIP。PP-MattingV2 下載較小，PP-Matting 需要較多時間與記憶體。建議核對頭髮、衣物、配件及細小文字。以上容量含執行引擎與授權文件。影像包需要支援 WebAssembly SIMD、Web Crypto 和 Worker 的瀏覽器。使用 [index.html#private](index.html#private) 開啟時會隱藏模型下載連結。一般編輯不需要模型包。
+原有六款 1.3.0 與 1.4.0 模型 ZIP 仍可直接載入。PP-MattingV2 下載較小，PP-Matting 需要較多時間與記憶體。建議核對頭髮、衣物、配件及細小文字。以上容量含執行引擎與授權文件。影像包需要支援 WebAssembly SIMD、Web Crypto 和 Worker 的瀏覽器。使用 [index.html#private](index.html#private) 開啟時會隱藏模型下載連結。一般編輯不需要模型包。
 
 ## 格式與尺寸
 
@@ -64,13 +66,14 @@
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
 - `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。
-- `npm run vendor:vision` 從相鄰的 Model4Agent 1.4.0 更新共用面板和影像程式。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
-- `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立六個影像包。
+- `npm run vendor:vision` 從相鄰的 Model4Agent 1.5.0 更新共用面板和影像程式。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
+- `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立七個影像包。
+- `npm run test:objects` 使用兩個物件模型 ZIP，在 1366、768、390 像素寬的視窗測試推論、模型切換、透明 PNG 匯出與還原。可在 `--` 後加 `--photo <本機測試圖>`（最長邊至多 1120 像素，主體和背景須清楚），以及 `--root <離線解壓目錄>`、`--sri-local` 或 `--url <正式站 HTTPS 網址>` 其中一項。平板及手機採瀏覽器觸控模擬。
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English
 
-Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, watermark and rename in batches, inspect EXIF, join images or split a sheet into PNGs. For local image inference, download a model ZIP from the table above and load it **without extracting** in Image4Agent. Only the application ZIP needs extraction. Compare the preview, refine the mask, then apply and export. Choose MODNet, PP-MattingV2 or PP-Matting for portraits and U²-NetP for objects. CUnet enlarges 4× in two passes, while Swin-UNet Photo supports native 2× and 4×. Both offer three levels of denoising. The 100%, 65% and 35% controls blend the model output with the source. Choose a different model in the selector and load its ZIP to switch engines. All three original v1.3.0 ZIPs still work. Check small text, faces and borders for artifacts. Each pack includes its own runtime and license texts.
+Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, watermark and rename in batches, inspect EXIF, join images or split a sheet into PNGs. For local image inference, download a model ZIP from the table above and load it **without extracting** in Image4Agent. Only the application ZIP needs extraction. Compare the preview, refine the mask, then apply and export. Choose MODNet, PP-MattingV2 or PP-Matting for portraits. For objects, start with the lightweight U²-NetP default. To try a different mask, select BiRefNet Lite 512 and load its separate ZIP. This memory-efficient variant runs at 512 × 512 and returns a full-size mask. It still requires more time and memory than U²-NetP. Test one image before processing a batch. CUnet enlarges 4× in two passes, while Swin-UNet Photo supports native 2× and 4×. Both offer three levels of denoising. The 100%, 65% and 35% controls blend the model output with the source. Choose a different model in the selector and load its ZIP to switch engines. All six existing v1.3.0 and v1.4.0 ZIPs still work. Check small text, faces and borders for artifacts. Each pack includes its own runtime and license texts.
 
 Extract the complete ZIP and open `index.html` in a recent Chrome or Edge browser. No server, Node.js or internet connection is required at runtime. Try the built-in image, then choose, drop or paste static JPEG, PNG or WebP files. The first successful import replaces the sample.
 

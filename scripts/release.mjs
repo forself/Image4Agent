@@ -3,9 +3,14 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 
+if(process.argv.includes('--publish-files')){
+  const vendor=JSON.parse(fs.readFileSync('vendor/model4agent/sources.json'));
+  assert(!/^0+$/.test(vendor.revision),'Run npm run vendor:vision after Model4Agent is committed');
+}
 const zip=new JSZip();
-const files=['index.html','assets/studio.js','assets/studio.css','README.md','LICENSE','NOTICE.txt','bricks.lock.json',...fs.readdirSync('licenses').sort().map(n=>'licenses/'+n)];
+const files=['index.html','assets/studio.js','assets/studio.css','vision/accelerator.js','vendor/model4agent/sources.json','README.md','LICENSE','NOTICE.txt','bricks.lock.json',...fs.readdirSync('licenses').sort().map(n=>'licenses/'+n)];
 const lock=JSON.parse(fs.readFileSync('bricks.lock.json'));
+assert.deepEqual([...files].sort(),[...Object.keys(lock.files),'README.md','LICENSE','bricks.lock.json'].sort());
 const hash=b=>createHash('sha256').update(b).digest('hex');
 for(const name of files){
   const data=fs.readFileSync(name);

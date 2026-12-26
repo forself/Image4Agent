@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {resolve} from 'node:path';
@@ -8,19 +9,25 @@ import {chromium} from 'playwright';
 
 // --portrait optionally supplies a local 512 × 512 NASA astronaut fixture for
 // checking actual head, background and accessory coverage in the two PP masks.
-const {values:{root,url,portrait,width:onlyWidth,packages,'objects-only':objectsOnly,photo,'sri-local':rehearsal}}=parseArgs({options:{
+const {values:{root,url,portrait,width:onlyWidth,packages,'objects-only':objectsOnly,'modes-only':modesOnly,'require-gpu':strictGPU,'cpu-device':cpuDevice,photo,'sri-local':rehearsal}}=parseArgs({options:{
   root:{type:'string'},url:{type:'string'},portrait:{type:'string'},width:{type:'string'},packages:{type:'string'},
+  'modes-only':{type:'boolean'},'require-gpu':{type:'boolean'},'cpu-device':{type:'boolean'},
   'objects-only':{type:'boolean'},photo:{type:'string'},'sri-local':{type:'boolean'}
 }});
 assert([root,url,rehearsal].filter(Boolean).length<=1,'Choose only one of --root, --url and --sri-local');
+assert(!(modesOnly&&objectsOnly));
+assert(!(strictGPU&&cpuDevice));
 assert(!photo||objectsOnly,'--photo requires --objects-only');
 const project=fileURLToPath(new URL('../',import.meta.url));
+const accelerator='vision/accelerator.js';
+const sriOf=async path=>'sha256-'+createHash('sha256').update(await readFile(resolve(project,path))).digest('base64');
+const studioIntegrity=await sriOf('assets/studio.js'),acceleratorIntegrity=await sriOf(accelerator);
 const packs=packages?resolve(packages):fileURLToPath(new URL('../../Model4Agent/dist/vision/',import.meta.url));
 const names=await readdir(packs);
 const policy=rehearsal?JSON.parse(await readFile(resolve(project,'dist/web.json'),'utf8')):null;
 const expectedVersion=JSON.parse(await readFile(resolve(project,'package.json'),'utf8')).version;
 const server=rehearsal?createServer(async(req,res)=>{
-  const type={'/':'text/html','/assets/studio.js':'text/javascript','/assets/studio.css':'text/css'}[req.url];
+  const type={'/':'text/html','/assets/studio.js':'text/javascript','/assets/studio.css':'text/css',['/'+accelerator]:'text/javascript'}[req.url];
   if(!type||req.method!=='GET')return res.writeHead(404).end();
   try{
     const file=req.url==='/'?'index.html':req.url.slice(1);
@@ -36,10 +43,12 @@ if(url){
   assert(!root&&target.protocol==='https:'&&!target.search&&!target.hash&&!target.username&&!target.password);
   assert(target.pathname.endsWith('/')||target.pathname.endsWith('/index.html'));
 }
-const out=resolve(project,'output/playwright/'+(objectsOnly?'objects-':'vision-')+(url?'web':rehearsal?'sri':root?'zip':'file'));
+const out=resolve(project,'output/playwright/'+(modesOnly?'modes-':objectsOnly?'objects-':'vision-')+(url?'web':rehearsal?'sri':root?'zip':'file'));
 await mkdir(out,{recursive:true});
-const browser=await chromium.launch(process.env.CHROMIUM_SHELL?
-  {executablePath:process.env.CHROMIUM_SHELL}:{channel:'msedge'});
+const browser=await chromium.launch({
+  ...(process.env.CHROMIUM_SHELL?{executablePath:process.env.CHROMIUM_SHELL}:{channel:'msedge'}),
+  args:cpuDevice?['--disable-gpu']:[]
+});
 try{
   const views=[[1366,900],[768,1024],[390,844],[320,740],[1440,900]];
   const chosen=onlyWidth?views.filter(([width])=>String(width)===onlyWidth):views.slice(0,3);
@@ -50,7 +59,10 @@ try{
 async function exercise(width,height){
   const touch=width<1000;
   const page=await browser.newPage({viewport:{width,height},offline:!online,isMobile:touch,hasTouch:touch,serviceWorkers:'block'});
-  const errors=[],allowed=[target.href,...['assets/studio.js','assets/studio.css'].map(p=>new URL(p,target).href)];
+  let loadedAccelerator=false;
+  const acceleratorURL=new URL(accelerator,target).href;
+  page.on('request',r=>{if(r.url()===acceleratorURL)loadedAccelerator=true;});
+  const errors=[],allowed=[target.href,...['assets/studio.js','assets/studio.css',accelerator].map(p=>new URL(p,target).href)];
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -79,7 +91,7 @@ async function exercise(width,height){
     await page.locator('#imageLab').waitFor({state:'hidden'});await ready();
   };
   async function check(){
-    assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],#imageLab,.lab-stage')]
+    assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],#imageLab,.lab-stage,.vp,#vpBackend,.lab-end')]
       .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>[e.id||e.className,e.scrollWidth,e.clientWidth])),[]);
     assert.deepEqual(errors,[]);
   }
@@ -92,7 +104,9 @@ async function exercise(width,height){
     assert.equal(await selected(),id);
     await check();
   }
-  async function load(kind,id){
+  async function load(kind,id,mode='auto'){
+    assert.equal(await panel.getAttribute('data-mode'),mode);
+    assert.equal(await page.locator('#vpBackend').getAttribute('data-bricks-mounted'),'Dropdown');
     await choose(id);
     const file=await page.locator('.vp-details p').textContent();
     const archive=names.find(name=>name.endsWith('.zip')&&file.startsWith(name+' ·'));
@@ -109,6 +123,11 @@ async function exercise(width,height){
     assert.equal(await panel.getAttribute('data-active-id'),id);
     assert.equal(await page.locator('#vpProgress').evaluate(e=>e.value),100);
     assert.match(await page.textContent('#vpStatus'),/已載入/);
+    const backend=await panel.getAttribute('data-backend');
+    assert(['cpu','webgpu'].includes(backend));
+    if(backend==='webgpu')assert(loadedAccelerator);
+    if(cpuDevice||mode==='cpu'||mode==='auto'&&id==='modnet')assert.equal(backend,'cpu');
+    assert((await page.textContent('#vpBackendStatus')).includes(backend==='webgpu'?'WebGPU':'CPU'));
   }
   async function verifySwitch(from,to){
     await choose(to);
@@ -143,6 +162,15 @@ async function exercise(width,height){
     await page.locator('#labRun:enabled').waitFor({timeout:120000});
     assert.equal(await lab.getAttribute('data-result'),'true',await status());
     const result=await sample();
+    if(await panel.getAttribute('data-active-id')){
+      const engine=await page.evaluate(()=>globalThis.Model4AgentVision.backend);
+      assert.equal(await panel.getAttribute('data-backend'),engine);
+      const mode=await panel.getAttribute('data-mode'),id=await panel.getAttribute('data-active-id');
+      if(cpuDevice||mode==='cpu'||mode==='auto'&&id==='modnet')assert.equal(engine,'cpu');
+      else if(strictGPU)assert.equal(engine,'webgpu',await panel.getAttribute('data-fallback'));
+      assert((await page.textContent('#labHint')).includes(engine==='webgpu'?'WebGPU':'CPU'));
+      assert.match(await page.textContent('#vpBackendStatus'),/推論/);
+    }
     assert.deepEqual(result.size,[w,h]);
     const visible=await lab.evaluate(c=>{
       const image=c.getBoundingClientRect(),dialog=c.closest('dialog').getBoundingClientRect();
@@ -185,6 +213,41 @@ async function exercise(width,height){
   async function pick(index){
     await press(page.locator('.pick').nth(index));await ready();
   }
+  async function exerciseModes(input){
+    await upload('pickFiles',[input]);await page.locator('.entry .remove').waitFor();await ready();
+    const original=await sample('preview');
+    await open('openCutout');
+    assert.equal(await panel.getAttribute('data-mode'),'auto');
+    assert.equal(await selected(),'u2netp');
+    let baseline;
+    for(const mode of ['cpu','auto','gpu']){
+      await press(page.locator('#vpBackend .dropdown__selector'));
+      await press(page.locator('#vpBackend [data-value="'+mode+'"]'));
+      assert.equal(await panel.getAttribute('data-mode'),mode);
+      assert.equal(await panel.getAttribute('data-active-id'),'');
+      assert.equal(await lab.getAttribute('data-result'),'false');
+      assert(await page.isDisabled('#labApply'));assert(await page.isDisabled('#labAll'));
+      assert(await page.locator('#vpBackendStatus').isHidden());
+      await load('object','u2netp',mode);
+      const result=await run(...original.size);
+      const engine=await panel.getAttribute('data-backend'),why=await panel.getAttribute('data-fallback');
+      assert(result.min<10&&result.max>240);
+      if(mode==='cpu'){
+        baseline=result.mask;
+        assert(!loadedAccelerator,'CPU-only must not read the WebGPU engine');
+        assert.equal(why,'');
+      }
+      if(engine==='cpu'){
+        assert.equal(result.mask,baseline,'CPU retry must reproduce the original mask');
+        if(mode!=='cpu')assert(why,'Expected a fallback reason');
+      }else{
+        assert(loadedAccelerator);assert.equal(why,'');
+      }
+      console.log(width,target.protocol,mode,engine,why,'preview and mode switch PASS');
+    }
+    await click('vpUnload');assert.equal(await panel.getAttribute('data-active-id'),'');
+    await click('labClose');await exit();await check();
+  }
   async function exerciseObjects(input){
     const primary='u2netp',precision='birefnet-lite-512';
     const report={width,height,touch,protocol:target.protocol,browser:browser.version(),version:expectedVersion,runs:[]};
@@ -210,7 +273,7 @@ async function exercise(width,height){
       assert.notEqual(result.mask,original.mask);
       assert.equal(await page.locator('#vpProgress').evaluate(e=>e.value),100);
       await shot(id);
-      const row={id,size:result.size,mask:result.mask,min:result.min,max:result.max,loadMs:loaded-started,previewMs:Date.now()-loaded};
+      const row={id,backend:await panel.getAttribute('data-backend'),fallback:await panel.getAttribute('data-fallback'),size:result.size,mask:result.mask,min:result.min,max:result.max,loadMs:loaded-started,previewMs:Date.now()-loaded};
       report.runs.push(row);
       await click('labApply');await exit();
       assert.equal((await sample('preview')).hash,result.hash,'applied image must match preview');
@@ -242,11 +305,12 @@ async function exercise(width,height){
   try{
     const response=await page.goto(target.href);await ready();
     assert((await page.textContent('footer')).includes('Image4Agent · '+expectedVersion),'Unexpected Image4Agent release');
+    assert(!loadedAccelerator,'Keep the accelerator out of startup');
     if(online){
       const sri=await page.locator('script[src="./assets/studio.js"]').getAttribute('integrity');
-      assert(sri?.startsWith('sha256-'));
+      assert.equal(sri,studioIntegrity);
       const csp=response.headers()['content-security-policy'];
-      assert(csp.includes("script-src '"+sri+"' 'wasm-unsafe-eval'"));
+      assert.equal(csp.split(';').map(s=>s.trim()).find(s=>s.startsWith('script-src ')),"script-src '"+sri+"' '"+acceleratorIntegrity+"' 'wasm-unsafe-eval'");
       assert(csp.includes("connect-src 'none'")&&csp.includes('worker-src blob:'));
     }
     await click('fmt-png');await ready();
@@ -266,6 +330,7 @@ async function exercise(width,height){
       g.putImageData(im,0,0);return c.toDataURL().split(',')[1];
     }));
     const files=fixtures.map((s,i)=>({name:'fixture-'+i+'.png',mimeType:'image/png',buffer:Buffer.from(s,'base64')}));
+    if(modesOnly)return await exerciseModes(files[0]);
     if(objectsOnly)return await exerciseObjects(photo?resolve(photo):files[0]);
     await upload('pickFiles',files.slice(0,2));
     await page.waitForFunction(()=>document.querySelectorAll('.pick').length===2);await ready();
@@ -316,6 +381,7 @@ async function exercise(width,height){
     await restore(original.hash);
     console.log(width,'invalid ZIP, key, compare, erase/recover, background, PNG, restore PASS');
 
+    assert(!loadedAccelerator,'Key-based editing and invalid ZIPs must not load the accelerator');
     const masks=new Set();
     for(const id of ['u2netp','birefnet-lite-512','modnet','ppmatting-v2','ppmatting']){
       if(id==='modnet'&&portrait){

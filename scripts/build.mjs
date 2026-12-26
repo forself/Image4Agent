@@ -1,4 +1,4 @@
-import './vendor-vision.mjs';
+import {accelerator,gpu,runtimeNotices} from './vendor-vision.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -40,7 +40,11 @@ const output=await build({entryPoints:['src/main.js'],write:false,bundle:true,mi
 const sources=Object.keys(Object.values(output.metafile.outputs)[0].inputs).filter(p=>p.includes('ui_components/')).sort();
 for(const name of ['BasicButton','Icon','FileInput','Link','Slider','Checkbox','NumberInput','NativeDialog','Dropdown','TextInput','Progress','ColorPicker','i18n/index'])
   assert(sources.some(p=>p.endsWith('/'+name+'.js')),name);
-write('assets/studio.js',output.outputFiles[0].contents);
+const client=output.outputFiles[0].contents;
+for(const pin of [gpu.integrity,...gpu.hashes])assert(Buffer.from(client).includes(pin),'Missing WebGPU integrity pin');
+assert(client.length<read(accelerator).length,'Accelerator must stay out of the startup bundle');
+write('assets/studio.js',client);
+for(const file of [accelerator,'vendor/model4agent/sources.json'])files[file]=hash(read(file));
 const css=['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(p=>read(path.join(kit,p)).toString().replace("@import './palette.css';",'')).join('\n');
 const face='node_modules/@fontsource-variable/instrument-sans/';
 const font=read(face+'files/instrument-sans-latin-wght-normal.woff2');
@@ -71,6 +75,11 @@ for(const [name,file] of [
   const license=original(file);
   texts.push(license);
   write('licenses/'+name+'.txt',license);
+}
+for(const name of runtimeNotices){
+  const file='licenses/'+name;
+  files[file]=hash(read(file));
+  texts.push(original(file).replace(/[ \t]+$/gm,''));
 }
 const notice=original('src/notices.txt').replace('{{VERSION}}',appVersion).replace('{{BRICKS_PIN}}',pin);
 write('NOTICE.txt',[notice,original('vendor/model4agent/vision/NOTICES.md'),...texts].join('\n'));

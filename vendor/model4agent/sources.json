@@ -1,12 +1,66 @@
 {
   "project": "https://github.com/forself/Model4Agent",
-  "version": "1.5.0",
+  "version": "1.6.0",
+  "revision": "8ce23bdf336babf384d652d2717762d519e3472b",
   "files": {
-    "vision/vision.js": "1ccf103053ff5a6495ee06e6ce182794950dae15b0c9f9833a24c5869698590e",
-    "vision-panel.js": "1a092c611b28a81db6f8269c1e73479a6c946bb6970cee5d204eba61677f9f43",
+    "vision/vision.js": "6ae09208b14f5fe0cffec5c4f1fa07cecc2f5a63017eaa7a2b6a309c5dc99beb",
+    "vision-panel.js": "712042cc2604374531d0038504b2d8dc5b741fc7b81f82cff0d652c7b9fec330",
     "vision-panel.css": "3d5ef96e30723cc032ea440afabc76cc9433c09daf712a737637fdb82152a6f0",
     "vision/NOTICES.md": "bd8cac2844336d2cf88b9f9fbd0859d65ec36a6b14f7fad720ba8dd0ece5b8db",
     "vision/licenses/BiRefNet-MIT.txt": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb",
-    "LICENSE": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68"
+    "LICENSE": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
+    "vision/accelerator.js": "6799a5a5bf8b2e40118b28fdcbd14aad9a674619e0b88a717e3c2bf8b3dcfed6",
+    "model-notices/ort-MIT.txt": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+    "model-notices/ort-ThirdPartyNotices.txt": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
+    "model-notices/emscripten.txt": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    "model-notices/llvm.txt": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+    "model-notices/musl-COPYRIGHT.txt": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+    "model-notices/detect-browser.txt": "865e4172abe65f4ad1fe3d73fb21d7b9a16588c68597753470b2078bedf3b54a",
+    "model-notices/wasm-feature-detect-LICENSE.txt": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c",
+    "model-notices/unicode.txt": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "model-notices/licenses-LICENSE-jsonhpp.txt": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86",
+    "model-notices/licenses-LICENSE-shaderc.txt": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256"
+  },
+  "notices": {
+    "ort-MIT.txt": {
+      "source": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    "ort-ThirdPartyNotices.txt": {
+      "source": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/ThirdPartyNotices.txt",
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    "emscripten.txt": {
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/main/LICENSE",
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "llvm.txt": {
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/LICENSE.TXT",
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+    },
+    "musl-COPYRIGHT.txt": {
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/main/system/lib/libc/musl/COPYRIGHT",
+      "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+    },
+    "detect-browser.txt": {
+      "source": "https://raw.githubusercontent.com/DamonOehlman/detect-browser/master/LICENSE",
+      "sha256": "865e4172abe65f4ad1fe3d73fb21d7b9a16588c68597753470b2078bedf3b54a"
+    },
+    "wasm-feature-detect-LICENSE.txt": {
+      "source": "https://raw.githubusercontent.com/GoogleChromeLabs/wasm-feature-detect/main/LICENSE",
+      "sha256": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c"
+    },
+    "unicode.txt": {
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+      "source": "https://www.unicode.org/license.txt"
+    },
+    "licenses-LICENSE-jsonhpp.txt": {
+      "source": "https://raw.githubusercontent.com/ggml-org/llama.cpp/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/licenses/LICENSE-jsonhpp",
+      "sha256": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86"
+    },
+    "licenses-LICENSE-shaderc.txt": {
+      "source": "https://raw.githubusercontent.com/ggml-org/llama.cpp/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/licenses/LICENSE-shaderc",
+      "sha256": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256"
+    }
   }
 }

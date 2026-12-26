@@ -6,7 +6,7 @@
 
 ## 開始使用
 
-1. 完整解壓縮 `Image4Agent.zip`，保留 `assets` 子目錄。用新版 Chrome 或 Edge 開啟 [index.html](index.html)，不需安裝 Node.js。行動裝置若只用檔案管理器預覽 HTML，可能無法讀取同資料夾的腳本，請以支援本機網頁的瀏覽器開啟。
+1. 完整解壓縮 `Image4Agent.zip`，保留 `assets`、`vision` 與 `licenses` 等子目錄。用新版 Chrome 或 Edge 開啟 [index.html](index.html)，不需安裝 Node.js。行動裝置若只用檔案管理器預覽 HTML，可能無法讀取同資料夾的腳本，請以支援本機網頁的瀏覽器開啟。
 2. 可先用內建的「山湖日出」範例試做。按「加入圖片」多選圖片，或將圖片拖曳、貼上到網頁。第一批成功加入的圖片會自動取代範例。
 3. 在圖片清單中選取一張，按「裁切」或「右轉 90°」。裁切支援自由比例、1:1、4:3、16:9、3:4。可拖曳角落、移動選區、輸入左上角與寬高像素。聚焦裁切框後，按方向鍵移 1 像素，搭配 Shift 移 10 像素。按「套用」完成。
 4. 各圖保留自己的裁切與旋轉。「套用裁切與旋轉到全部」需確認，會使用同一組相對位置與寬高百分比及旋轉角度。不同長寬比的原圖可能需要個別微調。「還原此圖」只還原目前圖片的裁切與旋轉。
@@ -27,6 +27,18 @@
 4. waifu2x CUnet 偏重插畫，4× 由兩次 2× 完成。Swin-UNet Photo 使用照片專用權重，能原生放大 2× 或 4×。兩款都可選三級降噪。「完整、均衡、柔和」指定增強比例（100%、65%、35%），其餘保留原圖，可再用滑桿調整。切換模型後請載入對應的 ZIP 並重新預覽。先勾選局部試算並點圖定位，取消勾選後再產生整張預覽。請核對文字和細節，推論可能產生失真。大圖可能需要數分鐘，放大與降噪的成品上限為 1,600 萬像素。記憶體有限時請先裁切。
 5. 選「套用此圖」或「套用全部」後才會變更清單。可按「還原來源」回到開啟的檔案，原檔始終不受影響。主畫面的共用尺寸、調色、浮水印及壓縮設定會再套用至處理結果。需要完整放大倍率時請選「維持原尺寸」。
 
+### 選擇運算模式
+
+在影像工作室先選模型和運算模式，再按「載入模型 ZIP」。推論後可查看實際引擎、載入與推論耗時，以及改用 CPU 的原因。切換模式會卸載模型並清除未套用的預覽和筆刷，請重新選取模型 ZIP。
+
+- **自動（預設）**　依裝置和模型選擇引擎。MODNet 預設走 CPU。裝置回報記憶體不超過 4 GiB 時，BiRefNet Lite 512、PP-Matting、Swin-UNet Photo 也優先使用 CPU。
+- **優先 WebGPU**　嘗試使用顯示卡。部分運算仍可能由 CPU 執行。WebGPU 不支援、啟動失敗、連線中斷、逾時或運算失敗時，會使用已驗證的原始 ZIP 改用 CPU 重試。取消操作或模型驗證失敗不會重試。
+- **僅 CPU**　直接使用模型 ZIP 隨附的 WebAssembly 引擎。若整個工作階段只使用 CPU，就不需要讀取額外的顯示卡引擎。
+
+首次嘗試加速時會從同站或解壓縮目錄按需讀取 `vision/accelerator.js`。引擎初始化和著色器編譯可能使單張處理較慢。WebGPU 通常需要更多記憶體，輸出像素也可能略有差異。BiRefNet Lite 512 遇到不支援半精度的顯示卡時會暫時轉為單精度，原始 ZIP 不變。裝置資源有限時先選「僅 CPU」並試做小圖。若作業系統直接關閉分頁，頁面無法自動重試。
+
+### 模型下載
+
 | 影像模型 | 主要用途 | 獨立 ZIP | 權重授權 |
 | --- | --- | ---: | --- |
 | MODNet INT8 | 輕量人像去背 | [21.0 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-modnet-1.3.0.zip) | Apache-2.0 |
@@ -37,7 +49,7 @@
 | waifu2x CUnet | 插畫 2×、兩次 2× 放大與三級降噪 | [34.4 MiB](https://github.com/forself/Model4Agent/releases/download/v1.3.0/Model4Agent-waifu2x-1.3.0.zip) | MIT |
 | Swin-UNet Photo | 照片原生 2×、4× 放大與三級降噪 | [104.8 MiB](https://github.com/forself/Model4Agent/releases/download/v1.4.0/Model4Agent-swin-photo-1.4.0.zip) | MIT |
 
-原有六款 1.3.0 與 1.4.0 模型 ZIP 仍可直接載入。PP-MattingV2 下載較小，PP-Matting 需要較多時間與記憶體。建議核對頭髮、衣物、配件及細小文字。以上容量含執行引擎與授權文件。影像包需要支援 WebAssembly SIMD、Web Crypto 和 Worker 的瀏覽器。使用 [index.html#private](index.html#private) 開啟時會隱藏模型下載連結。一般編輯不需要模型包。
+原有七款 1.3.0、1.4.0 和 1.5.0 模型 ZIP 均可沿用，不需重新下載。PP-MattingV2 下載較小，PP-Matting 需要較多時間與記憶體。建議核對頭髮、衣物、配件及細小文字。以上容量含執行引擎與授權文件。影像包需要支援 WebAssembly SIMD、Web Crypto 和 Worker 的瀏覽器。使用 [index.html#private](index.html#private) 開啟時會隱藏模型下載連結。一般編輯不需要模型包。
 
 ## 格式與尺寸
 
@@ -55,27 +67,32 @@
 
 沒有上傳、分析追蹤、遠端字型或持久化儲存。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
 
-原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。各份原文亦獨立保存於離線包的 `licenses/` 目錄。
+原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.6.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
 
 ## 開發與驗證
 
 下列步驟只用於從原始碼重建或執行自動測試。離線 ZIP 已包含建置完成的網頁。
 
 - 原始碼目錄與 Bricks4Agent 並列，固定提交 `4bedb0b9cd8443a9666b8565d7e87f34af1d1be8`。請使用 Node.js 22 以上及本機 Chrome、Edge。
-- `npm ci` 安裝開發工具，`npm run build` 從元件庫公開入口產生瀏覽器程式與主題。瀏覽器只需讀取 HTML、一份 JS 及一份 CSS。
+- `npm ci` 安裝開發工具，`npm run build` 從元件庫公開入口產生瀏覽器程式與主題。首頁啟動只需讀取 HTML、一份 JS 及一份 CSS。加速引擎獨立封裝，按需載入。
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
 - `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。
-- `npm run vendor:vision` 從相鄰的 Model4Agent 1.5.0 更新共用面板和影像程式。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
+- `npm run vendor:vision` 從相鄰的 Model4Agent 1.6.0 更新共用面板、影像程式、加速器和授權文件。來源提交與 SHA-256 記錄於 [sources.json](vendor/model4agent/sources.json)。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
 - `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立七個影像包。
+- `npm run test:modes` 使用 U²-NetP 實測預設自動、僅 CPU 和優先 WebGPU 三種模式、卸載與預覽失效。可加 `-- --cpu-device` 在停用 GPU 的瀏覽器中核對 CPU 重試結果，或加 `-- --require-gpu` 確認支援的測試機實際使用 WebGPU。支援 `--sri-local`、`--url` 與 `--root`。
 - `npm run test:objects` 使用兩個物件模型 ZIP，在 1366、768、390 像素寬的視窗測試推論、模型切換、透明 PNG 匯出與還原。可在 `--` 後加 `--photo <本機測試圖>`（最長邊至多 1120 像素，主體和背景須清楚），以及 `--root <離線解壓目錄>`、`--sri-local` 或 `--url <正式站 HTTPS 網址>` 其中一項。平板及手機採瀏覽器觸控模擬。
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English
 
-Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, watermark and rename in batches, inspect EXIF, join images or split a sheet into PNGs. For local image inference, download a model ZIP from the table above and load it **without extracting** in Image4Agent. Only the application ZIP needs extraction. Compare the preview, refine the mask, then apply and export. Choose MODNet, PP-MattingV2 or PP-Matting for portraits. For objects, start with the lightweight U²-NetP default. To try a different mask, select BiRefNet Lite 512 and load its separate ZIP. This memory-efficient variant runs at 512 × 512 and returns a full-size mask. It still requires more time and memory than U²-NetP. Test one image before processing a batch. CUnet enlarges 4× in two passes, while Swin-UNet Photo supports native 2× and 4×. Both offer three levels of denoising. The 100%, 65% and 35% controls blend the model output with the source. Choose a different model in the selector and load its ZIP to switch engines. All six existing v1.3.0 and v1.4.0 ZIPs still work. Check small text, faces and borders for artifacts. Each pack includes its own runtime and license texts.
+Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, watermark and rename in batches, inspect EXIF, join images or split a sheet into PNGs. For local image inference, download a model ZIP from the table above and load it **without extracting** in Image4Agent. Only the application ZIP needs extraction. Compare the preview, refine the mask, then apply and export. Choose MODNet, PP-MattingV2 or PP-Matting for portraits. For objects, start with the lightweight U²-NetP default. To try a different mask, select BiRefNet Lite 512 and load its separate ZIP. This memory-efficient variant runs at 512 × 512 and returns a full-size mask. It still requires more time and memory than U²-NetP. Test one image before processing a batch. CUnet enlarges 4× in two passes, while Swin-UNet Photo supports native 2× and 4×. Both offer three levels of denoising. The 100%, 65% and 35% controls blend the model output with the source. Choose a different model in the selector and load its ZIP to switch engines. All seven existing v1.3.0, v1.4.0 and v1.5.0 model ZIPs still work. Check small text, faces and borders for artifacts. Each pack includes its own runtime and license texts.
 
-Extract the complete ZIP and open `index.html` in a recent Chrome or Edge browser. No server, Node.js or internet connection is required at runtime. Try the built-in image, then choose, drop or paste static JPEG, PNG or WebP files. The first successful import replaces the sample.
+**Automatic acceleration** is the default in the image studio. Model4Agent chooses WebGPU or CPU by model and device. Auto keeps MODNet on CPU. It also keeps BiRefNet Lite 512, PP-Matting and Swin-UNet Photo on CPU on devices that report 4 GiB of memory or less. Prefer WebGPU (優先 WebGPU) tries GPU inference. Some operations still run on CPU. CPU only (僅 CPU) uses the verified ZIP runtime. Changing mode unloads the model and clears unapplied previews and brush edits.
+
+The panel shows the actual engine, timing and fallback reason. If WebGPU is unavailable, fails, times out or loses its device, the verified CPU engine takes over. Invalid model ZIPs and canceled operations do not trigger a retry. Keep the tab open. If the operating system terminates the tab, the app cannot retry. The accelerator loads on demand from `vision/accelerator.js`, bundled with Model4Agent 1.6.0 and ONNX Runtime Web 1.31.1 (MIT). Startup can take longer and GPU inference may use more memory. BiRefNet Lite 512 uses a temporary FP32 conversion on devices without shader-f16. Review the result for changes in edges or fine details.
+
+Extract the complete ZIP, keeping `assets`, `vision` and `licenses`, and open `index.html` in a recent Chrome or Edge browser. No server, Node.js or internet connection is required at runtime. Try the built-in image, then choose, drop or paste static JPEG, PNG or WebP files. The first successful import replaces the sample.
 
 Crop and rotate each image independently, or copy the relative crop and rotation to all files. Format, quality and dimensions apply to the entire batch. JPEG flattens transparency onto white. Download one image or a UTF-8 ZIP. Re-encoding does not preserve original metadata. The app does not upload or persist your files. Download results before closing the tab.
 

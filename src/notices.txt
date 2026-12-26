@@ -1,9 +1,17 @@
 Image4Agent {{VERSION}}
 元件與授權 / Components and licenses
 
-Model4Agent 1.5.0 提供影像模型清單、離線載入與驗證、進度及管理面板，採 MIT。各模型包自行附上權重、推論引擎、授權全文及相依聲明。主程式未內嵌這些權重。
-Model4Agent 1.5.0 supplies the image catalog, offline verification and model controls under MIT. Each optional ZIP includes its own weights, runtime and full license texts. The main application does not embed any weights.
-https://github.com/forself/Model4Agent/tree/v1.5.0
+Model4Agent 1.6.0 提供影像模型清單、離線驗證、顯示卡加速、CPU 自動重試、進度和管理面板，採 MIT。主程式不含權重。各模型 ZIP 隨附原本的 CPU 引擎、權重與授權文件。
+Model4Agent 1.6.0 supplies the image catalog, local verification, GPU acceleration, automatic CPU retry, progress and controls under MIT. The application contains no model weights. Each model ZIP includes its original CPU engine, weights and license texts.
+https://github.com/forself/Model4Agent/tree/v1.6.0
+
+隨附的 vision/accelerator.js 使用 Microsoft ONNX Runtime Web 1.31.1（MIT）提供 WebGPU 推論。Model4Agent 以 esbuild 合併並壓縮 JavaScript，將工作執行緒與未修改的 WebAssembly 壓縮封裝供離線使用。請保留 licenses/ort-MIT.txt、licenses/ort-ThirdPartyNotices.txt 及 licenses 內全部相依授權與免責原文。
+The included vision/accelerator.js uses Microsoft ONNX Runtime Web 1.31.1 (MIT) for WebGPU inference. Model4Agent bundles and minifies JavaScript with esbuild and compresses the worker and unmodified WebAssembly for offline use. Retain licenses/ort-MIT.txt, licenses/ort-ThirdPartyNotices.txt and all other dependency licenses and disclaimers in licenses.
+https://github.com/microsoft/onnxruntime/tree/v1.31.1
+https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz
+
+BiRefNet Lite 512 的運算圖調整採用 BiRefNet（Copyright (c) 2024 ZhengPeng，MIT）。Model4Agent 將部分切分與串接改寫成等價運算，並視顯示卡支援情形在記憶體中轉換為單精度。請保留 licenses/BiRefNet-MIT.txt。
+The graph adaptation for BiRefNet Lite 512 uses BiRefNet (Copyright (c) 2024 ZhengPeng, MIT). Model4Agent rewrites selected split and concatenation operations and can expand weights to FP32 in memory. Retain licenses/BiRefNet-MIT.txt.
 
 Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。第三方作品各自保留原授權。
 Original Image4Agent code and its procedural landscape sample use the MIT license. Upstream materials retain their own licenses.
@@ -23,5 +31,5 @@ https://github.com/Instrument/instrument-sans
 建置工具 esbuild 和產生的輔助程式採 MIT 授權。JSZip 僅用於建立與測試離線包，Playwright 僅用於測試，兩者皆未打包進瀏覽器程式。
 The build tool esbuild and its generated helpers use the MIT license. JSZip is used for packaging and testing, and Playwright for testing. Neither is bundled in the browser application.
 
-依序附上 Image4Agent、Model4Agent、BiRefNet Lite 512、Bricks4Agent、Google Material Design Icons、Instrument Sans 與 esbuild 的授權原文。
-The license texts below cover Image4Agent, Model4Agent, BiRefNet Lite 512, Bricks4Agent, Google Material Design Icons, Instrument Sans and esbuild, in that order.
+依序附上 Image4Agent、Model4Agent、BiRefNet Lite 512、Bricks4Agent、Google Material Design Icons、Instrument Sans、esbuild 與 ONNX Runtime Web 及相依項目的授權原文。
+The license texts below cover Image4Agent, Model4Agent, BiRefNet Lite 512, Bricks4Agent, Google Material Design Icons, Instrument Sans, esbuild, ONNX Runtime Web and its dependencies.

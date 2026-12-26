@@ -69,7 +69,11 @@ try{
   await ready();assert.deepEqual(await size(),[180,110]);
   await insert('drop');await page.waitForFunction(()=>document.querySelectorAll('.pick').length===2);await ready();await layout();
   await page.setViewportSize({width:740,height:320});
-  await page.waitForFunction(()=>innerWidth===740);
+  // Observe the landscape layout before flipping back. innerWidth can change
+  // before the browser delivers a resize observation for the thumbnail strip.
+  await page.waitForFunction(()=>innerWidth===740&&document.querySelector('#queue').clientWidth>320&&
+    document.querySelector('.pick[aria-pressed=true]').getBoundingClientRect().right<=740);
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   await page.setViewportSize({width:320,height:740});
   await page.waitForFunction(()=>innerWidth===320);
   await page.waitForFunction(()=>document.querySelector('.pick[aria-pressed=true]').getBoundingClientRect().right<=320);

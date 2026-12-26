@@ -3,3 +3,5 @@
 *.png binary
 *.zip binary
 vendor/model4agent/** -text
+vision/accelerator.js -text
+licenses/*.txt -text

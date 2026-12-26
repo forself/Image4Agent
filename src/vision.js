@@ -158,7 +158,8 @@ export function imageLab({getActive,getItems,commit,restore}){
     for(const b of actions)b.setDisabled(!!busy);
     runBtn.setDisabled(!!busy||!base);
     apply.setDisabled(!!busy||!ready||local);multi.setDisabled(!!busy||!ready||local);
-    $('labHint').textContent=ready?(local?t('partial'):enhance?t('changed'):t('maskHint')):base?t('local',{w:base.width,h:base.height}):'';
+    const timing=ready&&method==='model'&&modelPanel?.timing;
+    $('labHint').textContent=(timing?timing+'　':'')+(ready?(local?t('partial'):enhance?t('changed'):t('maskHint')):base?t('local',{w:base.width,h:base.height}):'');
     canvas.dataset.pen=String(!busy&&ready&&!enhance&&pen!=='browse');
     canvas.dataset.result=String(ready);
   }

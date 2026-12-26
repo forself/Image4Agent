@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
+import {accelerator,runtimeNotices,gpu} from './vendor-vision.mjs';
 
 const data=file=>fs.readFileSync(file);
 const text=file=>data(file).toString().replaceAll('\r\n','\n').trim();
@@ -23,7 +24,16 @@ assert.equal(JSON.parse(text('package-lock.json')).packages[''].version,pkg.vers
 assert(notice.startsWith('Image4Agent '+pkg.version+'\n'));
 assert(text('index.html').includes('Image4Agent · '+pkg.version+'<'));
 assert(text('README.md').includes('Bricks4Agent/blob/'+lock.pin+'/LICENSE'));
-assert.deepEqual(fs.readdirSync('licenses').sort(),origins.slice(1).map(row=>row[0].slice('licenses/'.length)).sort());
+assert.deepEqual(fs.readdirSync('licenses').sort(),[...origins.slice(1).map(row=>row[0].slice('licenses/'.length)),...runtimeNotices].sort());
+for(const name of runtimeNotices){
+  const file='licenses/'+name;
+  assert.equal(lock.files[file],hash(data(file)),file);
+  assert(notice.includes(text(file).replace(/[ \t]+$/gm,'')),file+' must have its full text in NOTICE.txt');
+}
+for(const phrase of ['顯示卡加速','GPU acceleration','WebGPU','ONNX Runtime Web 1.31.1','ort-MIT.txt','ort-ThirdPartyNotices.txt','BiRefNet-MIT.txt','vision/accelerator.js'])assert(text('src/notices.txt').includes(phrase),phrase);
+assert.equal(lock.files[accelerator],hash(data(accelerator)));
+assert(!text('index.html').includes(accelerator));
+assert(text('assets/studio.js').includes(gpu.integrity));
 for(const [file,source,phrase] of origins) {
   assert.equal(text(file),text(source),file);
   assert(text(file).includes(phrase),phrase);
@@ -36,6 +46,7 @@ for(const name of ['MODNet','U²-NetP','BiRefNet Lite 512','waifu2x','PP-Matting
 assert.equal(hash(data('vendor/model4agent/vision/licenses/BiRefNet-MIT.txt')),'92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb');
 const vendor = JSON.parse(text('vendor/model4agent/sources.json'));
 assert(notice.includes('Model4Agent '+vendor.version));
+assert(text('README.md').includes('Model4Agent '+vendor.version));
 await import('../vendor/model4agent/vision/vision.js');
 assert.deepEqual(globalThis.Model4AgentVision.catalog.filter(m=>m.kind==='object').map(m=>m.id),
   ['u2netp','birefnet-lite-512'],'Keep U²-NetP as the default object model');
@@ -59,4 +70,4 @@ if(process.argv.includes('--zip')){
  }
  console.log('Verified all '+members.length+' ZIP entries, CRC, SHA-256 and public copies.');
 }
-console.log('Verified MIT, Bricks4Agent MIT, Apache 2.0, Instrument Sans OFL, esbuild MIT and bilingual notices.');
+console.log('Verified MIT, Bricks4Agent MIT, Apache 2.0, Instrument Sans OFL, esbuild MIT, Model4Agent, ONNX Runtime Web and bilingual notices.');

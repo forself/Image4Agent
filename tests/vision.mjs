@@ -65,7 +65,18 @@ async function exercise(width,height){
   const errors=[],allowed=[target.href,...['assets/studio.js','assets/studio.css',accelerator].map(p=>new URL(p,target).href)];
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  // Chromium reports the native ORT stderr stream as console.error. Record
+  // only the two known provider-placement warnings as diagnostics.
+  const placementWarnings=new Set();
+  page.on('console',m=>{
+    if(m.type()!=='error')return;
+    const msg=m.text().replace(/\x1b\[[0-9;]*m/g,'').trim();
+    const placement=/^(?:\d{4}-\d{2}-\d{2} \d\d:\d\d:\d\d\.\d+ )?\[W:onnxruntime:, session_state\.cc:\d+ VerifyEachNodeIsAssignedToAnEp\] (Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance\. e\.g\. ORT explicitly assigns shape related ops to CPU to improve perf\.|Rerunning with verbose output on a non-minimal build will show node assignments\.)$/;
+    const warning=msg.match(placement);
+    if(!warning){errors.push(msg);return;}
+    if(!placementWarnings.has(warning[1]))console.warn(width,'ORT placement',warning[1]);
+    placementWarnings.add(warning[1]);
+  });
   await page.context().route(/^https?:/,route=>{
     const req=route.request();
     if(online&&req.method()==='GET'&&!req.redirectedFrom()&&allowed.includes(req.url()))return route.continue();
@@ -299,7 +310,7 @@ async function exercise(width,height){
     assert.equal((await run(...original.size)).mask,report.runs[0].mask,'switching back changed U²-NetP output');
     await click('vpUnload');assert.equal(await panel.getAttribute('data-active-id'),'');
     assert(await page.isDisabled('#labApply'));await click('labClose');await exit();await check();
-    await writeFile(resolve(out,width+'-objects.json'),JSON.stringify({...report,errors},null,2)+'\n');
+    await writeFile(resolve(out,width+'-objects.json'),JSON.stringify({...report,placementWarnings:[...placementWarnings],errors},null,2)+'\n');
     console.log(width,target.protocol,'object models, switching, unload, privacy PASS');
   }
   try{

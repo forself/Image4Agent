@@ -1,3 +1,4 @@
+import {validateExtras,extras,archiveNotices,included} from './editor-assets.mjs';
 import {accelerator,gpu,runtimeNotices} from './vendor-vision.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +23,8 @@ assert.equal(git('rev-parse','HEAD'),pin);
 assert.equal(git('status','--porcelain','--',kit,'LICENSE','licenses'),'');
 for(const file of fs.readdirSync('src')){
   const src=read('src/'+file).toString();
-  assert(!/<svg|<style|\.innerHTML|eval\(|\sstyle=|\son\w+=["']|javascript:|\bfetch\(|XMLHttpRequest|localStorage|indexedDB/i.test(src),file);
+  assert(!/<svg|<style|\.innerHTML|eval\(|\sstyle=|\son\w+=["']|javascript:|\bfetch\(|XMLHttpRequest|localStorage/i.test(src),file);
+  if(file!=='project.js')assert(!/indexedDB/i.test(src),file);
   if(file.endsWith('.css'))assert(!/[:\s,(]#[\da-f]{3,8}\b(?!\s*[{,])|rgba?\(/i.test(src),'Use theme tokens');
   if(file.endsWith('.js'))assert(!/createElement\(['"](input|select|button|dialog|textarea)['"]\)/i.test(src),file);
 }
@@ -38,17 +40,18 @@ const output=await build({entryPoints:['src/main.js'],write:false,bundle:true,mi
     });
   }}]});
 const sources=Object.keys(Object.values(output.metafile.outputs)[0].inputs).filter(p=>p.includes('ui_components/')).sort();
-for(const name of ['BasicButton','Icon','FileInput','Link','Slider','Checkbox','NumberInput','NativeDialog','Dropdown','TextInput','Progress','ColorPicker','i18n/index'])
+for(const name of ['BasicButton','Icon','FileInput','Link','Slider','Checkbox','NumberInput','NativeDialog','Dropdown','TextInput','Progress','ColorPicker','TextArea','i18n/index'])
   assert(sources.some(p=>p.endsWith('/'+name+'.js')),name);
 const client=output.outputFiles[0].contents;
 for(const pin of [gpu.integrity,...gpu.hashes])assert(Buffer.from(client).includes(pin),'Missing WebGPU integrity pin');
 assert(client.length<read(accelerator).length,'Accelerator must stay out of the startup bundle');
 write('assets/studio.js',client);
-for(const file of [accelerator,'vendor/model4agent/sources.json'])files[file]=hash(read(file));
+validateExtras();
+for(const file of [...extras,accelerator,'vendor/model4agent/sources.json'])files[file]=hash(read(file));
 const css=['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(p=>read(path.join(kit,p)).toString().replace("@import './palette.css';",'')).join('\n');
 const face='node_modules/@fontsource-variable/instrument-sans/';
 const font=read(face+'files/instrument-sans-latin-wght-normal.woff2');
-const composed=css+'\n'+read('vendor/model4agent/vision-panel.css').toString()+'\n'+['studio','adjust','layout','vision'].map(p=>read('src/'+p+'.css').toString()).join('\n').replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
+const composed=css+'\n'+read('vendor/model4agent/vision-panel.css').toString()+'\n'+['studio','adjust','layout','vision','editor'].map(p=>read('src/'+p+'.css').toString()).join('\n').replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
 const styles=await build({stdin:{contents:composed,loader:'css'},write:false,minify:true,charset:'utf8'});
 write('assets/studio.css',styles.outputFiles[0].contents);
 const appVersion=JSON.parse(read('package.json')).version;
@@ -56,10 +59,10 @@ write('index.html',read('src/index.html').toString().replace('{{VERSION}}',appVe
 // Fail on new dependencies until their redistribution requirements have been reviewed.
 const emitted=Object.keys(Object.values(output.metafile.outputs)[0].inputs);
 for(const file of emitted){
-  if(['vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js'].includes(file))continue;
+  if([...included,'vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js'].includes(file))continue;
   assert((file.startsWith('src/')||file.startsWith('../Bricks4Agent/packages/javascript/browser/ui_components/'))&&!/\/(?:vendor|refresource|RegionMap)\//.test(file),file);
 }
-for(const file of ['vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js']){
+for(const file of [...included,'vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js']){
   assert(Object.values(output.metafile.outputs).some(out=>out.inputs[file]?.bytesInOutput>0), 'Missing upstream module '+file);
 }
 const original=file=>read(file).toString().replaceAll('\r\n','\n').trim()+'\n';
@@ -81,7 +84,9 @@ for(const name of runtimeNotices){
   files[file]=hash(read(file));
   texts.push(original(file).replace(/[ \t]+$/gm,''));
 }
+const zipTerms=archiveNotices();
+write('licenses/ZIP-components.txt',zipTerms);texts.push(zipTerms);
 const notice=original('src/notices.txt').replace('{{VERSION}}',appVersion).replace('{{BRICKS_PIN}}',pin);
-write('NOTICE.txt',[notice,original('vendor/model4agent/vision/NOTICES.md'),...texts].join('\n'));
+write('NOTICE.txt',[notice,original('vendor/image-docs/NOTICES.zh-TW.md'),original('vendor/image-docs/NOTICES.en.md'),original('vendor/inpaint/NOTICES.md'),...extras.filter(n=>n.includes('/licenses/')&&!n.includes('/source/')).map(original),original('vendor/model4agent/vision/NOTICES.md'),...texts].join('\n'));
 write('bricks.lock.json',JSON.stringify({pin,version,sources,files},null,2)+'\n');
 console.log('Bricks4Agent',pin,'·',sources.length,'modules ·',Object.keys(files).length,'assets');

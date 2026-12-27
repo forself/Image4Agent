@@ -22,7 +22,7 @@ export const local=name=>name===accelerator?name:name.startsWith('model-notices/
   'licenses/'+name.slice('model-notices/'.length):root+name;
 const revision=refresh?git('rev-parse','HEAD'):json(lock).revision;
 assert.match(revision,/^[a-f0-9]{40}$/);
-const out={project:'https://github.com/forself/Model4Agent',version:'1.7.2',revision,files:{},notices:{}};
+const out={project:'https://github.com/forself/Model4Agent',version:'1.8.0',revision,files:{},notices:{}};
 if(refresh||compare){
   assert.equal(json(upstream+'package.json').version,out.version);
   const inputs=[...names,'model-notices/sources.json','model-notices/origins.json'];

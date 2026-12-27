@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {archiveNotices,validateExtras,extras} from './editor-assets.mjs';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
@@ -9,6 +10,10 @@ const text=file=>data(file).toString().replaceAll('\r\n','\n').trim();
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const notice=text('NOTICE.txt');
 const lock=JSON.parse(text('bricks.lock.json'));
+validateExtras();
+assert.equal(text('licenses/ZIP-components.txt').trim(),archiveNotices().trim());
+for(const path of extras)assert.equal(lock.files[path],hash(data(path)),path);
+for(const p of ['vendor/image-docs/NOTICES.zh-TW.md','vendor/image-docs/NOTICES.en.md','vendor/inpaint/NOTICES.md','licenses/ZIP-components.txt'])assert(notice.includes(text(p).trim()),p);
 const origins=[
   ['LICENSE','LICENSE','Copyright (c) 2026 Image4Agent contributors'],
   ['licenses/Model4Agent-MIT.txt','vendor/model4agent/LICENSE','MIT License'],
@@ -24,7 +29,7 @@ assert.equal(JSON.parse(text('package-lock.json')).packages[''].version,pkg.vers
 assert(notice.startsWith('Image4Agent '+pkg.version+'\n'));
 assert(text('index.html').includes('Image4Agent · '+pkg.version+'<'));
 assert(text('README.md').includes('Bricks4Agent/blob/'+lock.pin+'/LICENSE'));
-assert.deepEqual(fs.readdirSync('licenses').sort(),[...origins.slice(1).map(row=>row[0].slice('licenses/'.length)),...runtimeNotices].sort());
+assert.deepEqual(fs.readdirSync('licenses').sort(),[...origins.slice(1).map(row=>row[0].slice('licenses/'.length)),...runtimeNotices,'ZIP-components.txt'].sort());
 for(const name of runtimeNotices){
   const file='licenses/'+name;
   assert.equal(lock.files[file],hash(data(file)),file);

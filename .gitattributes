@@ -5,3 +5,6 @@
 vendor/model4agent/** -text
 vision/accelerator.js -text
 licenses/*.txt -text
+vendor/image-docs/** -text
+vendor/inpaint/** -text
+vision/ocr-accelerator.js -text

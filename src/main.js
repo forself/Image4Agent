@@ -9,6 +9,7 @@ import {landscape} from './landscape.js';
 import {adjustments,applyAdjust,encodeTarget} from './adjust.js';
 import '../vendor/model4agent/vision/vision.js';
 import '../vendor/model4agent/vision-panel.js';
+import {layerEditor} from './editor.js';
 import {imageLab} from './vision.js';
 import {layoutTools} from './layout.js';
 
@@ -82,6 +83,7 @@ const one=button('downloads','saveOne',t('download'),()=>{
   if(result)download(result.blob,outputName(active,items.indexOf(active)));
 },'download','primary');
 const adjust=adjustments({getActive:()=>active,getFormat:()=>options.format,edit,message});
+const editor=layerEditor({getActive:()=>active,getItems:()=>items,commit:applyImages,download,releaseModel:()=>lab.releaseModel()});
 const lab=imageLab({getActive:()=>active,getItems:()=>items,commit:applyImages,restore:restoreSource});
 async function applyImages(changes,transparent){
   const next=[];
@@ -134,7 +136,7 @@ function highlights(){
     item.ui?.element.setAttribute('aria-pressed',String(item===active));
     if(item.ui)item.ui.element.dataset.edited=String(!!(item.crop||item.rotation||item.original));
   }
-  lab.update(!!source,!!active?.original);
+  editor.update(!!source);lab.update(!!source,!!active?.original);
   const many=items.length>1;
   put('total',t('total',{n:items.length}));
   visible('clear',!!items.length&&!active?.demo);

@@ -339,7 +339,7 @@ export function imageLab({getActive,getItems,commit,restore}){
     finally{locked=false;modelState();}
   }
   addEventListener('pagehide',e=>{if(!e.persisted){clean();modelPanel?.destroy();}});
-  return {update(available,changed){
+  return {releaseModel(){modelPanel?.destroy();modelPanel=null},update(available,changed){
     removeBtn.setDisabled(!available);enhanceBtn.setDisabled(!available);originalBtn.element.hidden=!changed;
   }};
 }

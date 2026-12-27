@@ -1,7 +1,7 @@
 {
   "project": "https://github.com/forself/Model4Agent",
-  "version": "1.7.2",
-  "revision": "cea8b65fb366295ccdbe22d81e48bd2090fe7d90",
+  "version": "1.8.0",
+  "revision": "8555b65f945c7fc532ee9961ba88571afa4dfbe6",
   "files": {
     "vision/vision.js": "cfcf2df8364b7b283fe47279a74c57f510710e758e07a7404f119a2cb2a89bda",
     "vision-panel.js": "0d670531c693fb832ca3b7f139ef244a38d0bb6306049fd0360651d6e0e1d4a6",

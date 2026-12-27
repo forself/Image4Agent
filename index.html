@@ -73,9 +73,24 @@
     </aside>
     <div id="drag" hidden data-t="release"></div>
   </main>
-  <footer class="wrap bar"><span>Image4Agent · 0.5.1</span><div id="credits"></div></footer>
+  <footer class="wrap bar"><span>Image4Agent · 0.6.0</span><div id="credits"></div></footer>
   <div id="dialogs" hidden>
-    <div id="guide">
+    <section id="edRoot" aria-label="圖層編輯器">
+     <div id="edTop"><div class="ed-row"><h2>圖層編輯器</h2><span id="edCount"></span></div><div id="edCommands"></div></div>
+     <div id="edMain">
+      <div id="edCanvas">
+       <div id="edViewport"><div id="edStack">
+        <canvas id="edSurface" tabindex="0" aria-label="圖片編輯畫布"></canvas>
+        <canvas id="edMask" hidden aria-label="修補標記"></canvas>
+        <div id="edMarks"></div>
+       </div></div>
+       <div id="edBar"><span id="edToolName"></span><span id="edSize"></span></div>
+      </div>
+      <div id="edSidebar"><div id="edTabs" role="group" aria-label="編輯工具"></div><div id="edInspector"></div></div>
+     </div>
+     <div id="edBottom"><div id="edStatus" role="status"></div><div id="edProgress" hidden></div></div>
+    </section>
+    <div id="guide"><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「圖片 OCR」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
       <h2 data-t="guide"></h2>
       <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol>
       <p data-t="limits"></p><p data-t="safety"></p>

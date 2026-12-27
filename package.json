@@ -1,6 +1,6 @@
 {
   "name": "image4agent",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Offline batch image conversion, compression, crop, resize and rotation for the browser",

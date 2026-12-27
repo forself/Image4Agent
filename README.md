@@ -4,6 +4,27 @@
 
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
+## 圖層編輯器
+
+匯入圖片後開啟圖層編輯器，桌機用滑鼠或手寫筆，手機可在畫布上直接操作。套用後可沿用原有批次處理與匯出工具。如需下次接續編輯，請先下載專案。
+
+1. **繪圖與圖層**　新增圖片、文字、形狀、調整圖層或透明繪圖層，可調整順序、群組、遮罩、混合模式與透明度。支援筆刷、仿製印章、馬賽克、局部模糊、格線、復原與重做。專案最多 256 層，大圖在行動裝置會耗用較多記憶體。
+2. **辨識與翻譯**　可辨識整張、框選或批次。點選辨識框校對相應行，複製或匯出 TXT、JSON。保留行數即可轉成可編輯文字層，或修補並置換原文。中英、日英可雙向翻譯，中日互譯經英文中介。翻譯後請校對專有名詞與分行。
+3. **物件移除**　先塗抹或以 U²-NetP、BiRefNet Lite 512 標記主體，再手動擦除或補選。快速修補免模型，智慧修補使用 Model4Agent Inpaint，依周圍紋理推測背景，無法還原被遮住的真實內容。修補結果可單獨隱藏。
+4. **專案**　下載 .i4a 保留圖層。密碼留空會存成明文，填寫密碼後以 AES-GCM 加密，開啟前需輸入相同密碼。單檔上限 256 MiB。自動儲存預設關閉，啟用後共用此瀏覽器的一份草稿，可回到專案頁復原或刪除。建議先設定密碼再啟用。瀏覽器清除資料或變更檔案路徑後，草稿可能無法使用。敏感模式停用草稿與外部模型連結，不會刪除先前草稿。
+
+### 模型按需下載
+
+模型由 [Model4Agent](https://github.com/forself/Model4Agent/releases/tag/v1.8.0) 驗證並在本機執行。使用前下載所需 ZIP，直接選取原封裝，無須解壓或上傳。已下載 Pdf4Agent 的相同包可直接沿用。自動模式依模型、工作量及裝置選擇運算方式。支援 WebGPU 的引擎失敗時自動回 CPU，印刷 OCR 及量化翻譯預設使用 CPU。取消或驗證失敗不會繞過檢查。
+
+- [印刷文字 Tesseract](https://github.com/forself/Model4Agent/releases/download/v1.8.0/Model4Agent-Tesseract.zip) 支援英、繁中及日文。
+- [PP 手寫](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) 適合先試繁中手寫。[GLM-OCR](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) 約 740 MiB，下載和推論耗時較長，對記憶體要求較高。
+- [中英日翻譯](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip) 與 [Inpaint 智慧修補](https://github.com/forself/Model4Agent/releases/download/v1.8.0/Model4Agent-inpaint-1.8.0.zip) 可各自選用。
+
+### Offline layer editor
+
+Import an image and open the editor. Draw, group, mask or transform layers. Select a local model ZIP to recognize a region, review lines, translate between Traditional Chinese, English and Japanese, or create editable text layers. Chinese and Japanese use English as a pivot. Refine a brush or segmentation mask and fill it on a separate layer. Reconstructed details are estimates. Save a layered .i4a project with an optional password. Browser drafts are opt-in and disabled in sensitive mode. Keep an exported backup. No image upload or local server is required.
+
 ## 開始使用
 
 1. 完整解壓縮 `Image4Agent.zip`，保留 `assets`、`vision` 與 `licenses` 等子目錄。用新版 Chrome 或 Edge 開啟 [index.html](index.html)，不需安裝 Node.js。行動裝置若只用檔案管理器預覽 HTML，可能無法讀取同資料夾的腳本，請以支援本機網頁的瀏覽器開啟。
@@ -67,9 +88,9 @@
 
 ## 資料與授權
 
-沒有上傳、分析追蹤、遠端字型或持久化儲存。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
+不會自動上傳圖片、追蹤操作或使用遠端字型。只有主動啟用專案自動儲存時才會將草稿寫入此瀏覽器。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
 
-原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.7.2 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
+原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.8.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
 
 ## 開發與驗證
 
@@ -80,8 +101,9 @@
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
 - `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。
-- `npm run vendor:vision` 從相鄰的 Model4Agent 1.7.2 更新共用面板、影像程式、加速器和授權文件。來源提交與 SHA-256 記錄於 [sources.json](vendor/model4agent/sources.json)。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
+- `npm run vendor:vision` 從相鄰的 Model4Agent 1.8.0 更新共用面板、影像程式、加速器和授權文件。來源提交與 SHA-256 記錄於 [sources.json](vendor/model4agent/sources.json)。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
 - `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立七個影像包。
+- 更新文字引擎時從 Model4Agent 執行 `node image-docs/build.mjs --out ../Image4Agent/vendor/image-docs --accelerator ../Image4Agent/vision/ocr-accelerator.js` 及 `node inpaint/build.mjs --check --vendor`。本專案以 `node tests/layers.mjs`、`node tests/editor-ui.mjs`、`node tests/editor-docs.mjs`、`node tests/editor-repair.mjs` 檢查圖層與模型流程。整合測試需要相鄰的模型 ZIP。
 - `npm run test:resources` 會在本機測試七個模型的斷線重試與 CPU 回退，須在相鄰 Model4Agent 保留七份模型 ZIP，且測試機須支援硬體 WebGPU。
 - `npm run test:modes` 使用 U²-NetP 實測預設自動、僅 CPU 和優先 WebGPU 三種模式、卸載與預覽失效。可加 `-- --cpu-device` 在停用 GPU 的瀏覽器中核對 CPU 重試結果，或加 `-- --require-gpu` 確認支援的測試機實際使用 WebGPU。支援 `--sri-local`、`--url` 與 `--root`。
 - `npm run test:objects` 使用兩個物件模型 ZIP，在 1366、768、390 像素寬的視窗測試推論、模型切換、透明 PNG 匯出與還原。可在 `--` 後加 `--photo <本機測試圖>`（最長邊至多 1120 像素，主體和背景須清楚），以及 `--root <離線解壓目錄>`、`--sri-local` 或 `--url <正式站 HTTPS 網址>` 其中一項。平板及手機採瀏覽器觸控模擬。
@@ -95,7 +117,7 @@ Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, wate
 
 All seven vision models use the same accelerator. A same-origin HTTP(S) script load error triggers one retry after 350 ms with the same URL, SRI and CSP. File URLs, timeouts, failed payload checks and cancellations never trigger a second request. The controls show whether a second request was made.
 
-The panel shows the actual engine, timing and fallback reason. If WebGPU is unavailable, fails, times out or loses its device, the verified CPU engine takes over. Invalid model ZIPs and canceled operations do not trigger a retry. Keep the tab open. If the operating system terminates the tab, the app cannot retry. The accelerator loads on demand from `vision/accelerator.js`, bundled with Model4Agent 1.7.2 and ONNX Runtime Web 1.31.1 (MIT). Startup can take longer and GPU inference may use more memory. BiRefNet Lite 512 uses a temporary FP32 conversion on devices without shader-f16. Review the result for changes in edges or fine details.
+The panel shows the actual engine, timing and fallback reason. If WebGPU is unavailable, fails, times out or loses its device, the verified CPU engine takes over. Invalid model ZIPs and canceled operations do not trigger a retry. Keep the tab open. If the operating system terminates the tab, the app cannot retry. The accelerator loads on demand from `vision/accelerator.js`, bundled with Model4Agent 1.8.0 and ONNX Runtime Web 1.31.1 (MIT). Startup can take longer and GPU inference may use more memory. BiRefNet Lite 512 uses a temporary FP32 conversion on devices without shader-f16. Review the result for changes in edges or fine details.
 
 Extract the complete ZIP, keeping `assets`, `vision` and `licenses`, and open `index.html` in a recent Chrome or Edge browser. No server, Node.js or internet connection is required at runtime. Try the built-in image, then choose, drop or paste static JPEG, PNG or WebP files. The first successful import replaces the sample.
 

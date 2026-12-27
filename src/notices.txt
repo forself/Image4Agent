@@ -1,9 +1,14 @@
 Image4Agent {{VERSION}}
 元件與授權 / Components and licenses
 
-Model4Agent 1.7.2 提供影像模型清單、離線驗證、顯示卡加速、CPU 自動重試、進度和管理面板，採 MIT。主程式不含權重。各模型 ZIP 隨附原本的 CPU 引擎、權重與授權文件。
-Model4Agent 1.7.2 supplies the image catalog, local verification, GPU acceleration, automatic CPU retry, progress and controls under MIT. The application contains no model weights. Each model ZIP includes its original CPU engine, weights and license texts.
-https://github.com/forself/Model4Agent/tree/v1.7.2
+本版新增的圖層編輯器、合成資料訓練的 Model4Agent Inpaint 與整合程式採 MIT。讀取模型封裝使用 JSZip 3.10.1，選用 MIT 授權，第三方相依套件原文見 licenses/ZIP-components.txt。文字辨識與翻譯引擎各依其原授權散布，請保留下列雙語通知、著作權及授權全文。Bergamot 的 MPL 2.0 涵蓋部分及修改的對應原始碼取得方式詳見 vendor/image-docs/NOTICES.zh-TW.md 及翻譯模型包。
+The new layer editor, Model4Agent Inpaint trained on synthetic data and integration code use MIT. Model archives are read with JSZip 3.10.1 under its MIT option. See licenses/ZIP-components.txt for dependency notices. The OCR and translation engines retain their respective licenses. Keep the following bilingual notices, copyright statements and license texts. See vendor/image-docs/NOTICES.en.md and the translation pack for the source of MPL 2.0-covered Bergamot components and changes.
+https://github.com/Stuk/jszip/tree/v3.10.1
+https://github.com/forself/Model4Agent/tree/v1.8.0/image-docs
+
+Model4Agent 1.8.0 提供影像模型清單、離線驗證、顯示卡加速、CPU 自動重試、進度和管理面板，採 MIT。主程式不含權重。各模型 ZIP 隨附原本的 CPU 引擎、權重與授權文件。
+Model4Agent 1.8.0 supplies the image catalog, local verification, GPU acceleration, automatic CPU retry, progress and controls under MIT. The application contains no model weights. Each model ZIP includes its original CPU engine, weights and license texts.
+https://github.com/forself/Model4Agent/tree/v1.8.0
 
 隨附的 vision/accelerator.js 使用 Microsoft ONNX Runtime Web 1.31.1（MIT）提供 WebGPU 推論。Model4Agent 以 esbuild 合併並壓縮 JavaScript，將工作執行緒與未修改的 WebAssembly 壓縮封裝供離線使用。請保留 licenses/ort-MIT.txt、licenses/ort-ThirdPartyNotices.txt 及 licenses 內全部相依授權與免責原文。
 The included vision/accelerator.js uses Microsoft ONNX Runtime Web 1.31.1 (MIT) for WebGPU inference. Model4Agent bundles and minifies JavaScript with esbuild and compresses the worker and unmodified WebAssembly for offline use. Retain licenses/ort-MIT.txt, licenses/ort-ThirdPartyNotices.txt and all other dependency licenses and disclaimers in licenses.

@@ -4,6 +4,20 @@
 
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
+## 首次使用與離線開啟
+
+完整解壓 [Image4Agent.zip](https://github.com/forself/Image4Agent/releases/latest/download/Image4Agent.zip)，保留所有子目錄，直接開啟 `index.html` 即可使用。首次開啟圖片工具箱只讀取 HTML、一份樣式及一份啟動程式。無須安裝軟體或啟動伺服器。
+
+| 功能 | 何時讀取 |
+| --- | --- |
+| 轉檔、壓縮、批次下載及裁切 | 首頁就緒即可使用 |
+| 繪圖、圖層及編輯器 | 首次進入工作區才讀取 `assets/drawing.js`，包含 `#draw` 直接入口 |
+| 圖片 OCR、翻譯 | 實際執行辨識或翻譯才讀取 `assets/documents.js` 和選定的本機模型包 |
+| 去背、放大及降噪 | 首次開啟相關工具才讀取 `assets/vision.js`。智慧修補或自動標記主體也會共用。手動快速修補不需載入 |
+| WebGPU | 嘗試加速時另載入對應的引擎，無支援時保留 CPU 回退 |
+
+以上三個功能程式隨離線 ZIP 提供。同一頁重開工具會沿用已載入的程式。若顯示載入失敗，請檢查網路或完整解壓的資料夾，修復後再按原按鈕即可重試。模型權重仍為選用的獨立下載包。
+
 ## 全螢幕繪圖工作區
 
 點首頁「新增繪圖」或開啟[獨立繪圖入口](https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/#draw)，立即開始一張 1200 × 800 透明畫布。解壓後可直接開啟 index.html，或在本機檔案網址末尾加上 #draw。要變更空白尺寸，請先到「專案」設定寬高並按「建立空白畫布」。新繪圖按「加入清單」會保留現有圖片。要編輯清單中的圖片，選擇「繪圖與圖層」，完成後按「套用圖片」。
@@ -121,6 +135,7 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 - `npm run vendor:vision` 從相鄰的 Model4Agent 1.8.0 更新共用面板、影像程式、加速器和授權文件。來源提交與 SHA-256 記錄於 [sources.json](vendor/model4agent/sources.json)。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
 - `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立七個影像包。
 - 更新文字引擎時從 Model4Agent 執行 `node image-docs/build.mjs --out ../Image4Agent/vendor/image-docs --accelerator ../Image4Agent/vision/ocr-accelerator.js` 及 `node inpaint/build.mjs --check --vendor`。本專案以 `node tests/layers.mjs`、`node tests/editor-ui.mjs`、`node tests/editor-docs.mjs`、`node tests/editor-repair.mjs` 檢查圖層與模型流程。整合測試需要相鄰的模型 ZIP。
+- `npm run test:demand` 檢查首次載入、按需載入、重複開啟、缺檔復原及受控的完整性驗證失敗。
 - `npm run test:resources` 會在本機測試七個模型的斷線重試與 CPU 回退，須在相鄰 Model4Agent 保留七份模型 ZIP，且測試機須支援硬體 WebGPU。
 - `npm run test:modes` 使用 U²-NetP 實測預設自動、僅 CPU 和優先 WebGPU 三種模式、卸載與預覽失效。可加 `-- --cpu-device` 在停用 GPU 的瀏覽器中核對 CPU 重試結果，或加 `-- --require-gpu` 確認支援的測試機實際使用 WebGPU。支援 `--sri-local`、`--url` 與 `--root`。
 - `npm run test:objects` 使用兩個物件模型 ZIP，在 1366、768、390 像素寬的視窗測試推論、模型切換、透明 PNG 匯出與還原。可在 `--` 後加 `--photo <本機測試圖>`（最長邊至多 1120 像素，主體和背景須清楚），以及 `--root <離線解壓目錄>`、`--sri-local` 或 `--url <正式站 HTTPS 網址>` 其中一項。平板及手機採瀏覽器觸控模擬。
@@ -128,6 +143,8 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English
+
+The offline archive includes the complete app. Open `index.html` after extraction. The home page loads only HTML, CSS and the startup script. Drawing loads when the editor opens. OCR and translation load on first execution. The image AI tools share a separate module. The browser reuses these scripts until the page closes or reloads. If a file is missing, restore the extracted folder and retry. Optional AI model packs are separate.
 
 Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, watermark and rename in batches, inspect EXIF, join images or split a sheet into PNGs. For local image inference, download a model ZIP from the table above and load it **without extracting** in Image4Agent. Only the application ZIP needs extraction. Compare the preview, refine the mask, then apply and export. Choose MODNet, PP-MattingV2 or PP-Matting for portraits. For objects, start with the lightweight U²-NetP default. To try a different mask, select BiRefNet Lite 512 and load its separate ZIP. This memory-efficient variant runs at 512 × 512 and returns a full-size mask. It still requires more time and memory than U²-NetP. Test one image before processing a batch. CUnet enlarges 4× in two passes, while Swin-UNet Photo supports native 2× and 4×. Both offer three levels of denoising. The 100%, 65% and 35% controls blend the model output with the source. Choose a different model in the selector and load its ZIP to switch engines. All seven existing v1.3.0, v1.4.0 and v1.5.0 model ZIPs still work. Check small text, faces and borders for artifacts. Each pack includes its own runtime and license texts.
 

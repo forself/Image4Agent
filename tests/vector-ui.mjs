@@ -1,5 +1,6 @@
 // Browser exercise of the actual packaged UI. New desktop or touch profile per width.
 // node tests/vector-ui.mjs --root output/... | --serve | --url https://.../
+import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -15,7 +16,7 @@ assert([args.root,args.serve,args.url].filter(Boolean).length<=1);
 const browser=await chromium.launch({channel:args.channel||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
 const offline=!args.url&&!args.serve,home=resolve(args.root||'.');
 const manifest=offline?null:JSON.parse(await readFile('dist/web.json','utf8'));
-const allowed={'index.html':'text/html','assets/studio.css':'text/css','assets/studio.js':'text/javascript'};
+const allowed=assetsFor(modules.drawing);
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const dirs='output/vector-ui/'+(args.label||(offline?'zip':args.url?'azure':'http'));
 let server;
@@ -49,7 +50,7 @@ async function run(url,width,height){
  const cdp=await p.context().newCDPSession(p);
  const report={width,height,offline,touch,steps:[],requests:[],errors:[],assets:{},passed:false};
  const allowedMap=new Map(Object.keys(allowed).map(f=>[new URL(f==='index.html'?'':f,url).href,f]));
- const assets=[];
+ const assets=[],verifyModules=watchModules(p,url);
  p.on('pageerror',err=>report.errors.push(err.message));
  p.on('websocket',()=>report.errors.push('Unexpected web socket'));
  p.on('response',response=>{
@@ -96,6 +97,7 @@ async function run(url,width,height){
   const res=await p.goto(url.href);
   if(!offline)assert.equal(res.headers()['content-security-policy'],manifest.csp);
   await p.waitForFunction(()=>document.documentElement.dataset.ready==='true');
+  await verifyModules();
   await click('newDrawing');await $('edRoot').waitFor();
   assert.equal(await $('edSurface').evaluate(c=>c.width+' '+c.height),'1200 800');
   await click('edQuick-pen');
@@ -142,7 +144,8 @@ async function run(url,width,height){
    const expected=offline?hash(await readFile(resolve(home,key))):manifest.files[key];
    assert.equal(report.assets[key],expected,key);
   }
-  assert.equal(report.requests.length,offline?0:3);stage('Complete static assets and no unexpected transfers');
+  await verifyModules(modules.drawing);
+  assert.equal(report.requests.length,offline?0:Object.keys(allowed).length);stage('Complete static assets and no unexpected transfers');
   await writeFile(dir+'/example.svg',closed);
   report.passed=true;
   console.log(width,report.steps.length,'vector editor checks PASS');

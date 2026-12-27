@@ -34,9 +34,9 @@ export function layerEditor({getActive,getItems,commit,appendDrawing,download,re
  function cleanup(){
   view.clear();e.cancel();pen.reset();
   $('edRoot').classList.remove('ed-compact');
-  ready=false;ai.stop();clearTimeout(timer);groupSelection.clear();
+  ready=false;ai?.stop();clearTimeout(timer);groupSelection.clear();
   secret.value='';autosave=false;auto.setChecked(false);
-  ai.reset();item=null;dirty=false;draftNotice.textContent='';stopDraft();
+  ai?.reset();item=null;dirty=false;draftNotice.textContent='';stopDraft();
  }
  async function close(){
   if(busy)return;
@@ -51,6 +51,9 @@ export function layerEditor({getActive,getItems,commit,appendDrawing,download,re
   }
   if(tab==='layers'||tab==='project')e.setTool('move');
   if(tab==='paint'&&['move','scale','rotate','select','hand'].includes(e.tool))e.setTool('brush');
+  if(tab==='ocr'||tab==='repair'){
+   ai??=imageAI({e,pages,openTab,status,run,download,items:getItems,readItem,basename,protect,releaseModel});
+  }
   ai?.enter(tab);$('edInspector').scrollTop=0;
   if(ready)sync();
  }
@@ -77,11 +80,6 @@ export function layerEditor({getActive,getItems,commit,appendDrawing,download,re
   if(reason==='tool'||reason==='pick'||reason==='clone')syncTools();
   else sync();
  }
- const newDrawing=()=>open('paint',true);
- button('drawingEntry','newDrawing','新增繪圖',newDrawing,'edit','secondary');
- const start=action($('visionTools'),'openEditor','繪圖與圖層',()=>open('paint'),'secondary');
- const textStart=action($('visionTools'),'openOCR','圖片 OCR',()=>open('ocr'),'secondary');
- const fixStart=action($('visionTools'),'openRepair','移除物件',()=>open('repair'),'secondary');
  const commands=$('edCommands');
  const undo=action(commands,'edUndo','復原',()=>e.undo());
  const redo=action(commands,'edRedo','重做',()=>e.redo());
@@ -243,7 +241,7 @@ export function layerEditor({getActive,getItems,commit,appendDrawing,download,re
   if(dirty&&!await message('取代目前的編輯內容？','尚未儲存的修改會被取代。',true))return;
   protect(true);
   try{
-   await fn();fresh=true;documentName();ai.reset();fit(true);openTab('layers');sync();dirty=true;status('已載入圖層，可繼續編輯。');return true;
+   await fn();fresh=true;documentName();ai?.reset();fit(true);openTab('layers');sync();dirty=true;status('已載入圖層，可繼續編輯。');return true;
   }finally{protect(false)}
  }
  const loadDoc=f=>replaceDoc(async()=>e.restore(await readProject(f,secret.value)));
@@ -293,7 +291,6 @@ export function layerEditor({getActive,getItems,commit,appendDrawing,download,re
    out.getContext('2d').drawImage(src,0,0);src.close();return out;
   }finally{bitmap.close()}
  }
- ai=imageAI({e,pages,openTab,status,run,download,items:getItems,readItem,basename,protect,releaseModel});
  shell.element.addEventListener('keydown',ev=>{
   if(busy||ev.target.closest('input,textarea,[role="combobox"]'))return;
   if((ev.ctrlKey||ev.metaKey)&&['z','y'].includes(ev.key.toLowerCase())){
@@ -316,11 +313,11 @@ export function layerEditor({getActive,getItems,commit,appendDrawing,download,re
     const data=stored.get(item);
     if(blank)e.blank(1200,800);else if(data&&!item.crop&&!item.rotation)await e.restore(data);else e.reset(await readItem(item),item.file.name);
     if(!blank&&item!==getActive())return;
-    documentName();pen.reset();e.setTool('brush');ai.reset();e.configure({color:ink.getValue()});ready=true;dirty=false;lockPrivacy();shell.showModal();openTab(tab);fit(true);sync();
+    documentName();pen.reset();e.setTool('brush');ai?.reset();e.configure({color:ink.getValue()});ready=true;dirty=false;lockPrivacy();shell.showModal();openTab(tab);fit(true);sync();
     status(blank?'在透明畫布開始繪圖。到「專案」可自訂畫布大小。':'編輯原尺寸圖片，套用後會保留共用輸出設定。');
    }catch(err){if(shell.element.open)shell.close();await message('無法開啟編輯器',err.message)}
   });
   opening=false;
  }
- return {newDrawing,update(active){for(const b of [start,textStart,fixStart])b.setDisabled(!active)}};
+ return {open};
 }

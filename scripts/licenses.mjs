@@ -38,7 +38,7 @@ for(const name of runtimeNotices){
 for(const phrase of ['顯示卡加速','GPU acceleration','WebGPU','ONNX Runtime Web 1.31.1','ort-MIT.txt','ort-ThirdPartyNotices.txt','BiRefNet-MIT.txt','vision/accelerator.js'])assert(text('src/notices.txt').includes(phrase),phrase);
 assert.equal(lock.files[accelerator],hash(data(accelerator)));
 assert(!text('index.html').includes(accelerator));
-assert(text('assets/studio.js').includes(gpu.integrity));
+assert(text('assets/vision.js').includes(gpu.integrity));
 for(const [file,source,phrase] of origins) {
   assert.equal(text(file),text(source),file);
   assert(text(file).includes(phrase),phrase);
@@ -57,7 +57,7 @@ assert.deepEqual(globalThis.Model4AgentVision.catalog.filter(m=>m.kind==='object
   ['u2netp','birefnet-lite-512'],'Keep U²-NetP as the default object model');
 for (const model of globalThis.Model4AgentVision.catalog) {
   assert(text('README.md').includes(']('+model.url+')'),model.id+' download missing');
-  assert(text('assets/studio.js').includes(model.sha256),model.id+' missing from offline build');
+  assert(text('assets/vision.js').includes(model.sha256),model.id+' missing from offline build');
 }
 assert(!lock.sources.some(p=>/vendor\/|refresource\/|RegionMap\//.test(p)));
 const font=data('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2');

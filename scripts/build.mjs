@@ -1,3 +1,4 @@
+import {buildFeatures,isShared} from './features.mjs';
 import {validateExtras,extras,archiveNotices,included} from './editor-assets.mjs';
 import {accelerator,gpu,runtimeNotices} from './vendor-vision.mjs';
 import fs from 'node:fs';
@@ -30,9 +31,13 @@ for(const file of fs.readdirSync('src')){
   if(file.endsWith('.css'))assert(!/[:\s,(]#[\da-f]{3,8}\b(?!\s*[{,])|rgba?\(/i.test(src),'Use theme tokens');
   if(file.endsWith('.js'))assert(!/createElement\(['"](input|select|button|dialog|textarea)['"]\)/i.test(src),file);
 }
-const output=await build({entryPoints:['src/main.js'],write:false,bundle:true,minify:true,logLevel:'error',
+validateExtras();
+const config={write:false,bundle:true,minify:true,logLevel:'error',
   target:'es2022',charset:'utf8',format:'iife',metafile:true,legalComments:'inline',
-  define:{'import.meta.url':'document.baseURI'},plugins:[{name:'bricks',setup(ctx){
+  define:{'import.meta.url':'document.baseURI'}};
+const {manifest,bundles}=await buildFeatures(config,write);
+const output=await build({...config,entryPoints:['src/main.js'],
+  define:{...config.define,__FEATURE_FILES__:JSON.stringify(manifest)},plugins:[{name:'bricks',setup(ctx){
     ctx.onResolve({filter:/^bricks$/},()=>({path:path.join(kit,'index.js')}));
     ctx.onResolve({filter:/^\.\.?\//},args=>{
       if(!args.resolveDir.startsWith(kit))return;
@@ -48,10 +53,12 @@ const consumed=[...sources.map(s=>path.relative(repo,path.resolve(s))),...['pale
 assert.equal(git('ls-files','--',...consumed).split('\n').length,consumed.length);
 assert.equal(git('diff','--name-only',pin,'--',...consumed), '','Local Bricks4Agent files differ from the pinned revision');
 const client=output.outputFiles[0].contents;
-for(const pin of [gpu.integrity,...gpu.hashes])assert(Buffer.from(client).includes(pin),'Missing WebGPU integrity pin');
-assert(client.length<read(accelerator).length,'Accelerator must stay out of the startup bundle');
+const contains=(bundle,pin)=>Buffer.from(bundle.outputFiles[0].contents).includes(pin);
+for(const pin of [gpu.integrity,...gpu.hashes])assert(contains(bundles.vision,pin),'Missing WebGPU integrity pin');
+for(const {path,integrity} of Object.values(manifest))assert(contains(output,path)&&contains(output,integrity),path);
+assert(client.length<350*1024,'Startup script exceeds the 350 KiB budget');
+console.log('assets/studio.js',client.length,'bytes at startup');
 write('assets/studio.js',client);
-validateExtras();
 for(const file of [...extras,accelerator,'vendor/model4agent/sources.json'])files[file]=hash(read(file));
 const css=['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(p=>read(path.join(kit,p)).toString().replace("@import './palette.css';",'')).join('\n');
 const face='node_modules/@fontsource-variable/instrument-sans/';
@@ -62,13 +69,16 @@ write('assets/studio.css',styles.outputFiles[0].contents);
 const appVersion=JSON.parse(read('package.json')).version;
 write('index.html',read('src/index.html').toString().replace('{{VERSION}}',appVersion));
 // Fail on new dependencies until their redistribution requirements have been reviewed.
-const emitted=Object.keys(Object.values(output.metafile.outputs)[0].inputs);
+const outputs=[output,...Object.values(bundles)].flatMap(b=>Object.values(b.metafile.outputs));
+const emitted=new Set(outputs.flatMap(o=>Object.keys(o.inputs)));
+for(const file of Object.keys(outputs[0].inputs))assert(!file.startsWith('vendor/')&&!file.startsWith('node_modules/')&&!['src/editor.js','src/editor-ai.js','src/vision.js','src/documents.js'].includes(file),'Unexpected eager dependency '+file);
 for(const file of emitted){
+  if(isShared(file)||['<define:__PACK_INFO__>','<define:__FEATURE_FILES__>'].includes(file))continue;
   if([...included,'vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js'].includes(file))continue;
   assert((file.startsWith('src/')||file.startsWith('../Bricks4Agent/packages/javascript/browser/ui_components/'))&&!/\/(?:vendor|refresource|RegionMap)\//.test(file),file);
 }
 for(const file of [...included,'vendor/model4agent/vision/vision.js','vendor/model4agent/vision-panel.js']){
-  assert(Object.values(output.metafile.outputs).some(out=>out.inputs[file]?.bytesInOutput>0), 'Missing upstream module '+file);
+  assert(outputs.some(out=>out.inputs[file]?.bytesInOutput>0), 'Missing upstream module '+file);
 }
 const original=file=>read(file).toString().replaceAll('\r\n','\n').trim()+'\n';
 const texts=[original('LICENSE')];

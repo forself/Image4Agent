@@ -1,5 +1,6 @@
 // End-to-end workspace, gestures, palm rejection and pen pressure with real desktop pointer and touch events.
 // --root <unpacked ZIP> | --root dist/web --serve | --url https://.../Image4Agent/
+import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {parseArgs} from 'node:util';
@@ -15,7 +16,7 @@ const {values:a}=parseArgs({options:{url:str,root:str,serve:yes,parallel:yes,cha
 assert(!(a.url&&(a.root||a.serve)));
 const browser=await chromium.launch({channel:a.channel||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
 const root=resolve(a.root||(a.serve?'dist/web':'.')),release=a.url||a.serve;
-const files={'index.html':'text/html','assets/studio.css':'text/css','assets/studio.js':'text/javascript'};
+const files=assetsFor(modules.drawing);
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const manifest=release?JSON.parse(await readFile('dist/web.json','utf8')):null;
 const mode=a.label||(a.url?'azure':a.serve?'sri':'zip');
@@ -50,7 +51,7 @@ async function run(width,height){
  const page=await context.newPage(),cdp=await context.newCDPSession(page);
  const report={mode,width,height,touch,offline,version:browser.version(),steps:[],errors:[],network:[],passed:false};
  const allowed=new Map(Object.keys(files).map(f=>[new URL(f==='index.html'?'':f,target).href,f]));
- const http=[];
+ const http=[],verifyModules=watchModules(page,target);
  page.setDefaultTimeout(9000);
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('websocket',()=>report.errors.push('unexpected socket'));
@@ -90,6 +91,7 @@ const touchSend=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPo
   const sample=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=122;c.height=85;return c.toDataURL().split(',')[1]});
   await page.locator('#open input[type=file]').setInputFiles({name:'keep-me.png',mimeType:'image/png',buffer:Buffer.from(sample,'base64')});
   await page.waitForFunction(()=>document.querySelector('#source').textContent==='keep-me.png');
+  await verifyModules();
   await click('newDrawing');await canvas.waitFor();await settle();
   const issues=await page.evaluate(()=>{
    const root=document.querySelector('#edRoot'),v=root.getBoundingClientRect();
@@ -163,11 +165,13 @@ const touchSend=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPo
   }
   await click('edNew');await settle();assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[600,400]);
   step('custom blank canvas');
-  assert.equal(report.network.length,offline?0:3);
+  await verifyModules(modules.drawing);
+  assert.equal(report.network.length,offline?0:Object.keys(files).length);
   await page.goto('about:blank');
   await page.goto(target.href+'#draw');await canvas.waitFor();await settle();
   assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1200,800]);
-  assert.equal(report.network.length,offline?0:6);step('direct #draw entry');
+  await verifyModules(modules.drawing,modules.drawing);
+  assert.equal(report.network.length,offline?0:2*Object.keys(files).length);step('direct #draw entry');
   report.passed=true;
   console.log(mode,width,height,report.steps.length,'PASS');
  }catch(e){

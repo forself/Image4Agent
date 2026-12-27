@@ -1,6 +1,4 @@
-import JSZip from 'jszip/dist/jszip.min.js';
-import {createImageDocs,packs} from '../vendor/image-docs/index.js';
-import '../vendor/inpaint/inpaint.js';
+import {loadFeature} from './features.js';
 import {Progress} from 'bricks';
 import {$,mount,dispose,message} from './ui.js';
 import {node,row,hint,head,choice,action,link,file,textField,range,check} from './editor-controls.js';
@@ -13,8 +11,14 @@ const desc={pack:'模型 ZIP 不符或已損壞，請依目前選項重新載入
 const size=p=>p.bytes<1048576?Math.ceil(p.bytes/1024)+' KiB':(p.bytes/1048576).toFixed(1)+' MiB';
 const language={chi_tra:'zh-Hant',eng:'en',jpn:'ja'};
 export function imageAI({e,pages,openTab,status,run,download,items,readItem,basename,protect,releaseModel}){
- const docs=createImageDocs({zip:JSZip,accelerator:'vision/ocr-accelerator.js'});
- const repair=globalThis.Model4AgentInpaint,model=repair.catalog[0];
+ const {packs,model,objects}=__PACK_INFO__;
+ async function runtime(name,signal){
+  signal.throwIfAborted();
+  status(name==='documents'?'正在載入辨識與翻譯工具…':'正在載入影像處理工具…');
+  const tools=await loadFeature(name);
+  signal.throwIfAborted();
+  return tools;
+ }
  const oc=pages.ocr,fix=pages.repair,mask=$('edMask'),marks=$('edMarks');
  let backend='auto',mode='print',lang='chi_tra',source='zh-Hant',target='en',files={},controller,boxes=[],markers=[],snapshot='',manual=false,drawSize=28,erase=false,painting=false,prev,masked=false;
  const pref=node(oc,'div');pref.id='edPreference';
@@ -100,6 +104,7 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
   if(!files[mode])return status('請先選擇 '+packs[mode].name);
   if(batch&&items().length<2)return status('批次模式需要至少兩張圖片。');
   process(batch?'批次辨識':'文字辨識',async options=>{
+   const {docs}=await runtime('documents',options.signal);
    const infer=async c=>docs.ocr(c,{...options,pack:files[mode],mode,language:lang});
    if(batch){
     const data=[];
@@ -130,7 +135,9 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
   if(source===target)return status('請選擇不同的語言。');
   if(!files.translation)return status('請先選擇翻譯模型 ZIP。');
   process('翻譯',async o=>{
-   const texts=entries().map(b=>b.text),result=await docs.translate(texts,{source,target,pack:files.translation,...o});
+   const texts=entries().map(b=>b.text);
+   const {docs}=await runtime('documents',o.signal);
+   const result=await docs.translate(texts,{source,target,pack:files.translation,...o});
    o.signal.throwIfAborted();
    if(!result?.length||result.length!==texts.length)throw Error('譯文區塊數量不符，已保留原文。');
    transcript.value=result.map(s=>s.replace(/[\r\n]+/g,' ')).join('\n');return '譯文已更新，可手動校對';
@@ -174,7 +181,6 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
  hint(fix,'模型會推測遮住的背景，無法找回真實細節。結果置於獨立圖層，可關閉或還原。');
  head(fix,'自動標記主體');
  hint(fix,'選擇 U²-NetP 或 BiRefNet Lite 512。自動標記會取代現有範圍，可再用筆刷微調。');
- const vision=globalThis.Model4AgentVision,objects=vision.catalog.filter(p=>p.kind==='object');
  for(const p of objects)packageLink(fix,'edDownload-'+p.id,{...p,name:p.archive});
  const selectedPack=hint(fix,'尚未選取 ZIP');
  file(fix,'edObjectPack','選擇物件去背 ZIP','.zip,application/zip',f=>{
@@ -184,6 +190,7 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
  action(fix,'edObjectMask','自動標記主體',()=>{
   if(!files.object)return status('請先選擇物件去背模型 ZIP。');
   process('標記主體',async({signal,onProgress,onBackend,backend})=>{
+   const {vision}=await runtime('vision',signal);
    releaseModel();
    const options={signal,backend,onProgress:(p,s)=>onProgress(p/100,s)};
    try{
@@ -238,6 +245,7 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
   process('背景修補',async ({signal,onProgress,onBackend,backend})=>{
    const base=e.flatten();let result;
    if(ai){
+    const {repair}=await runtime('vision',signal);
     const options={backend,signal,onProgress:(p,s)=>onProgress(p/100,s)};
     try{
      await repair.load(files.inpaint,options);result=await repair.run(base,mask,options);

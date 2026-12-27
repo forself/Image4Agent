@@ -1,3 +1,4 @@
+import {assertScriptPolicy,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
@@ -23,13 +24,13 @@ assert(!photo||objectsOnly,'--photo requires --objects-only');
 const project=fileURLToPath(new URL('../',import.meta.url));
 const accelerator='vision/accelerator.js';
 const sriOf=async path=>'sha256-'+createHash('sha256').update(await readFile(resolve(project,path))).digest('base64');
-const studioIntegrity=await sriOf('assets/studio.js'),acceleratorIntegrity=await sriOf(accelerator);
+const studioIntegrity=await sriOf('assets/studio.js');
 const packs=packages?resolve(packages):fileURLToPath(new URL('../../Model4Agent/dist/vision/',import.meta.url));
 const names=await readdir(packs);
 const policy=rehearsal?JSON.parse(await readFile(resolve(project,'dist/web.json'),'utf8')):null;
 const expectedVersion=JSON.parse(await readFile(resolve(project,'package.json'),'utf8')).version;
 const server=rehearsal?createServer(async(req,res)=>{
-  const type={'/':'text/html','/assets/studio.js':'text/javascript','/assets/studio.css':'text/css',['/'+accelerator]:'text/javascript'}[req.url];
+  const type={'/':'text/html','/assets/studio.js':'text/javascript','/assets/studio.css':'text/css',['/'+modules.vision]:'text/javascript',['/'+accelerator]:'text/javascript'}[req.url];
   if(!type||req.method!=='GET')return res.writeHead(404).end();
   try{
     const file=req.url==='/'?'index.html':req.url.slice(1);
@@ -61,10 +62,11 @@ try{
 async function exercise(width,height){
   const touch=width<1000;
   const page=await browser.newPage({viewport:{width,height},offline:!online,isMobile:touch,hasTouch:touch,serviceWorkers:'block'});
+  const verifyModules=watchModules(page,target);
   let loadedAccelerator=false;
   const acceleratorURL=new URL(accelerator,target).href;
   page.on('request',r=>{if(r.url()===acceleratorURL)loadedAccelerator=true;});
-  const errors=[],allowed=[target.href,...['assets/studio.js','assets/studio.css',accelerator].map(p=>new URL(p,target).href)];
+  const errors=[],allowed=[target.href,...['assets/studio.js','assets/studio.css',modules.vision,accelerator].map(p=>new URL(p,target).href)];
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
   // Chromium reports the native ORT stderr stream as console.error. Record
@@ -97,6 +99,7 @@ async function exercise(width,height){
   const open=async id=>{
     await click(id);
     await page.locator('#labRun:enabled').waitFor();
+    await verifyModules(modules.vision);
     await page.waitForFunction(()=>document.querySelector('#labCanvas').width>1);
     await check();
   };
@@ -318,13 +321,13 @@ async function exercise(width,height){
   try{
     const response=await page.goto(target.href);await ready();
     assert((await page.textContent('footer')).includes('Image4Agent · '+expectedVersion),'Unexpected Image4Agent release');
+    await verifyModules();
     assert(!loadedAccelerator,'Keep the accelerator out of startup');
     if(online){
       const sri=await page.locator('script[src="./assets/studio.js"]').getAttribute('integrity');
       assert.equal(sri,studioIntegrity);
       const csp=response.headers()['content-security-policy'];
-      assert.equal(csp.split(';').map(s=>s.trim()).find(s=>s.startsWith('script-src ')),"script-src '"+sri+"' '"+acceleratorIntegrity+"' 'wasm-unsafe-eval'");
-      assert(csp.includes("connect-src 'none'")&&csp.includes('worker-src blob:'));
+      assertScriptPolicy(csp);
     }
     await click('fmt-png');await ready();
     // Synthetic silhouettes and deterministic grain only. No external images.

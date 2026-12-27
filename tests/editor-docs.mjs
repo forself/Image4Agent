@@ -1,4 +1,5 @@
 // Full editor flow with real packs and synthetic inputs. No network model download.
+import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -21,7 +22,7 @@ assert(!args['use-adapter-luid']||/^\d+,\d+$/.test(args['use-adapter-luid']));
 assert(['cpu','gpu','auto'].includes(device));
 const launchArgs=args['use-adapter-luid']?['--use-adapter-luid='+args['use-adapter-luid']]:[];
 const browser=await chromium.launch({channel:args.channel||'chrome',args:launchArgs,ignoreDefaultArgs:['--allow-file-access-from-files']});
-const files={'index.html':'text/html','assets/studio.js':'text/javascript','assets/studio.css':'text/css','vision/ocr-accelerator.js':'text/javascript'};
+const files=assetsFor(modules.drawing,modules.documents,'vision/ocr-accelerator.js');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 let server;
 try{
@@ -61,7 +62,7 @@ async function exercise(url,width,height){
   const report={width,height,touch,offline,device,version:browser.version(),steps:[],errors:[],network:[],hashes:{},passed:false};
   const context=await browser.newContext({offline,viewport:{width,height},isMobile:touch,hasTouch:touch,
     locale:'zh-TW',serviceWorkers:'block',acceptDownloads:true});
-  const page=await context.newPage();
+  const page=await context.newPage(),verifyModules=watchModules(page,url);
   page.setDefaultTimeout(14000);
   page.on('pageerror',e=>report.errors.push(e.message));
   page.on('websocket',()=>report.errors.push('WebSocket'));
@@ -115,7 +116,8 @@ async function exercise(url,width,height){
     const response=await page.goto(url.href);
     if(!offline){
       assert.equal(response.status(),200);
-      assert((await response.headerValue('content-security-policy'))?.includes(policy.ocrIntegrity));
+      assert.equal(await response.headerValue('content-security-policy'),policy.csp);
+      assert(policy.csp.includes(policy.ocrIntegrity));
     }
     await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
     const png=await page.evaluate(()=>{
@@ -128,17 +130,20 @@ async function exercise(url,width,height){
       name,mimeType:'image/png',buffer:Buffer.from(png,'base64')
     })));
     await page.waitForFunction(()=>document.querySelector('#source').textContent==='synthetic.png');
+    await verifyModules();
     await click('openEditor');await $('edRoot').waitFor();await click('edTab-ocr');await $('edPage-ocr').waitFor();
     const issues=await page.evaluate(()=>['edRoot','edTabs','edInspector','edCommands'].filter(id=>{
       const el=document.getElementById(id);return el.scrollWidth>el.clientWidth+2;
     }));
     assert.deepEqual(issues,[]);
     await pick('edDevice',device);
+    await verifyModules(modules.drawing);
     note('layout and device');
     await load('translation');
     const samples={'zh-Hant':'今天的天氣很好。',en:'The weather is nice today.',ja:'今日は天気がいいです。'};
     const tests={'zh-Hant':/天氣|天气/,en:/weather/i,ja:/天気/};
     await result.fill(samples.en);
+    await verifyModules(modules.drawing);
     note('abort',await run('edTranslate',/已取消作業/,true));
     assert.equal(await result.inputValue(),samples.en);
     for(const source of Object.keys(samples))for(const target of Object.keys(samples)){
@@ -192,6 +197,7 @@ async function exercise(url,width,height){
       assert.equal(hash(await $('edSurface').evaluate(c=>c.toDataURL())),before);
       note(action+' and undo');
     }
+    await verifyModules(modules.drawing,modules.documents);
     await Promise.all(verification);
     const expected=Object.keys(files).filter(f=>!f.startsWith('vision/')||args['require-gpu']);
     for(const name of expected){

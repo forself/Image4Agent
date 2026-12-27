@@ -19,14 +19,16 @@
 <body>
   <noscript>請開啟 JavaScript 並完整解壓縮離線包。</noscript>
   <div id="skip"></div>
-  <header>
+  <header class="nav">
     <div class="wrap bar">
-      <div class="brand"><canvas width="72" height="72" id="mark" aria-hidden="true"></canvas><h1>Image4Agent</h1><span data-t="studio"></span></div>
+      <div class="brand nav__logo"><h1><canvas width="72" height="72" id="mark" aria-hidden="true"></canvas>Image4Agent</h1><span data-t="studio"></span></div>
       <div class="tools"><span id="privacy" data-t="private"></span><div id="help"></div></div>
     </div>
   </header>
-  <main class="wrap app-frame" id="studio" tabindex="-1">
-    <section id="work" aria-label="圖片編輯">
+  <main id="studio" tabindex="-1">
+    <section class="workspace app-frame" aria-label="圖片編輯與輸出">
+    <div class="wrap workgrid">
+    <div id="work">
       <div class="bar editbar">
         <div class="tools" id="import"><div id="open"></div><div id="drawingEntry"></div><span data-t="drop"></span></div>
         <div class="tools" id="edit"></div>
@@ -36,12 +38,12 @@
         <div id="stage"><canvas id="preview" width="1440" height="900" role="img"></canvas></div>
         <div class="bar caption"><span id="source"></span><span id="dimensions"></span></div>
       </section>
-      <div id="visionTools"></div>
+      <div id="visionTools" role="group" aria-label="圖片編輯工具"></div>
       <div id="queueHead" class="bar">
         <h2 id="total"></h2><div id="layoutTools"></div><div class="tools" id="batch"></div>
       </div>
       <div id="queue" role="group" aria-label="圖片清單"></div>
-    </section>
+    </div>
     <aside id="settings" aria-labelledby="options">
       <div class="bar"><h2 id="options" data-t="settings"></h2><div id="reset"></div></div>
       <div class="field">
@@ -74,9 +76,11 @@
       <div id="downloads"></div>
       <div id="status" role="status" aria-live="polite"></div>
     </aside>
+    </div>
     <div id="drag" hidden data-t="release"></div>
+    </section>
   </main>
-  <footer class="wrap bar"><span>Image4Agent · {{VERSION}}</span><div id="credits"></div></footer>
+  <footer class="closing"><div class="wrap bar"><span>Image4Agent · {{VERSION}}</span><div id="credits"></div></div></footer>
   <div id="dialogs" hidden>
     <section id="edRoot" aria-label="繪圖工作區">
      <div id="edTop"><div class="ed-row"><h2>繪圖工作區</h2><span id="edDocument"></span><span id="edCount"></span></div><div id="edCommands"></div></div>

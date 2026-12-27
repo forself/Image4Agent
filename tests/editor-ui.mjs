@@ -1,6 +1,7 @@
 // Real controls, real file downloads and a fresh browser profile per run.
 // Default: file:// + loopback. --root DIR [--serve] or --url https://.../
 // Fixtures are generated locally and never sent to a server.
+import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
@@ -19,7 +20,7 @@ assert(views.length);
 const release=args.url||root===resolve('dist/web');
 const manifest=release?JSON.parse(await readFile(resolve('dist/web.json'),'utf8')):null;
 const browser=await chromium.launch({channel:args.channel||'chrome'});
-const files={'index.html':'text/html','assets/studio.css':'text/css','assets/studio.js':'text/javascript'};
+const files=assetsFor(modules.drawing);
 const digest=data=>createHash('sha256').update(data).digest('hex');
 let server;
 try{
@@ -60,7 +61,7 @@ async function exercise(url,width,height){
   const report={width,height,touch,offline,version:browser.version(),steps:[],errors:[],network:[],passed:false};
   const context=await browser.newContext({offline,viewport:{width,height},isMobile:touch,hasTouch:touch,
     serviceWorkers:'block',acceptDownloads:true});
-  const page=await context.newPage();
+  const page=await context.newPage(),verifyModules=watchModules(page,url);
   page.setDefaultTimeout(16000);
   const cdp=await context.newCDPSession(page);
   page.on('pageerror',e=>report.errors.push(e.message));
@@ -151,6 +152,7 @@ async function exercise(url,width,height){
     const source={name:'sample.png',mimeType:'image/png',buffer:Buffer.from(bytes,'base64')};
     await page.locator('#open input[type=file]').setInputFiles(source);
     await page.waitForFunction(()=>document.getElementById('source').textContent==='sample.png');
+    await verifyModules();
     await open();await tab('paint');await shot('paint');
     assert.equal(await count(),1);
     const initial=digest(await $('edSurface').evaluate(c=>c.toDataURL()));
@@ -242,6 +244,7 @@ async function exercise(url,width,height){
     const edited='草稿・'+width;
     await edit(edited);await tab('project');await click('edAuto');await status('加密草稿已儲存');
     assert((await page.evaluate(()=>draftAccess)).includes('put'));
+    await verifyModules(modules.drawing);
     await page.reload();await open();await tab('project');await $('edPassword').fill(password);
     await click('edRecover');await status('已載入');
     assert.equal(await $('edEditText').inputValue(),edited);
@@ -261,6 +264,7 @@ async function exercise(url,width,height){
     await click('edApply');await $('edRoot').waitFor({state:'hidden'});
     await open();await tab('layers');assert.equal(await $('edEditText').inputValue(),'不留草稿');
     await tab('project');assert(!(await $('edAuto').isVisible()));
+    await verifyModules(modules.drawing,modules.drawing);
     await page.reload();await open();await tab('project');
     assert(!(await $('edRecover').isVisible()));assert.deepEqual(await page.evaluate(()=>draftAccess),[]);
     stage('sensitive mode, pending timer cancelled, model links hidden, apply and reopen');
@@ -270,7 +274,8 @@ async function exercise(url,width,height){
     await tab('project');await click('edRemoveDraft');await click('ok');await page.getByText('草稿已刪除。',{exact:true}).first().waitFor();
     assert.deepEqual(await page.evaluate(()=>draftAccess),['get','delete']);
     stage('prior draft preserved and user-initiated deletion');
-    assert(offline?!report.network.length:report.network.length>=3);
+    await verifyModules(...Array(4).fill(modules.drawing));
+    assert(offline?!report.network.length:report.network.length>=Object.keys(files).length);
     report.passed=true;
     console.log(label,width,'PASS',report.steps.length,'stages',report.png.slice(0,12));
   }catch(error){

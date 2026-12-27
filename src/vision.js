@@ -1,3 +1,7 @@
+import '../vendor/model4agent/vision/vision.js';
+import '../vendor/model4agent/vision-panel.js';
+import '../vendor/inpaint/inpaint.js';
+import {sensitive} from './project.js';
 import {BasicButton,FileInput,Progress,Link,Locale,Slider,ColorPicker,Checkbox,Dropdown} from 'bricks';
 import {button,dialog,mount,$,message} from './ui.js';
 import {decode,render} from './engine.js';
@@ -71,7 +75,8 @@ function compose(base,mask,settings,full){
   }
   return g;
 }
-export function imageLab({getActive,getItems,commit,restore}){
+export const vision=globalThis.Model4AgentVision,repair=globalThis.Model4AgentInpaint;
+export function imageLab({getActive,getItems,commit}){
   const show=(id,yes)=>{$(id).hidden=!yes;};
   const canvas=$('labCanvas'),status=$('labStatus');
   const report=(value,error=false)=>{status.textContent=value;status.dataset.error=String(error);};
@@ -85,9 +90,6 @@ export function imageLab({getActive,getItems,commit,restore}){
   function action(slot,id,key,fn,variant){
     const b=button(slot,id,t(key),fn,null,variant);actions.push(b);return b;
   }
-  const removeBtn=button('visionTools','openCutout',t('cutout'),()=>open('object'),'layers');
-  const enhanceBtn=button('visionTools','openEnhance',t('enhance'),()=>open('enhance'),'add');
-  const originalBtn=button('visionTools','aiRestore',t('restore'),restore,'refresh');
   button('labDismiss','labClose',t('close'),()=>locked?stop():lab.close(),'close');
   const runBtn=action('labButtons','labRun','aiRun',()=>process(false),'primary');
   const apply=action('labButtons','labApply','applyAI',()=>process(true),'secondary');
@@ -261,7 +263,7 @@ export function imageLab({getActive,getItems,commit,restore}){
     sourceItem=getActive();cancelled=false;target=[.5,.5];
     if(!modelPanel){
       modelPanel=globalThis.Model4AgentVisionPanel.mount($('labPanel'),{
-        ui:{BasicButton,FileInput,Progress,Link,Locale,Dropdown},privateSession:location.hash==='#private',
+        ui:{BasicButton,FileInput,Progress,Link,Locale,Dropdown},privateSession:sensitive(),
         onChange:item=>{
           enhance=item.kind==='enhance';
           if(!enhance)cutoutKind=item.kind;
@@ -339,7 +341,5 @@ export function imageLab({getActive,getItems,commit,restore}){
     finally{locked=false;modelState();}
   }
   addEventListener('pagehide',e=>{if(!e.persisted){clean();modelPanel?.destroy();}});
-  return {releaseModel(){modelPanel?.destroy();modelPanel=null},update(available,changed){
-    removeBtn.setDisabled(!available);enhanceBtn.setDisabled(!available);originalBtn.element.hidden=!changed;
-  }};
+  return {open,releaseModel(){modelPanel?.destroy();modelPanel=null}};
 }

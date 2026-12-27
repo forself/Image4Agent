@@ -1,5 +1,6 @@
 // Browser acceptance for Image4Agent layer styles, with a transparent fixture.
 // node tests/effects-ui.mjs [--root DIR | --serve | --url HTTPS] [--channel msedge]
+import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
@@ -16,7 +17,7 @@ const views=[[1440,900],[1024,768],[768,1024],[390,844]].filter(([w])=>!args.wid
 assert(views.length&&!(args.url&&(args.root||args.serve)));
 const root=resolve(args.root||(args.serve?'dist/web':'.')),offline=!args.url&&!args.serve;
 const manifest=offline?null:JSON.parse(await readFile('dist/web.json','utf8'));
-const assets={'index.html':'text/html','assets/studio.css':'text/css','assets/studio.js':'text/javascript'};
+const assets=assetsFor(modules.drawing);
 const channel=args.channel||'chrome',hash=b=>createHash('sha256').update(b).digest('hex');
 const label=args.label||(args.url?'azure':args.serve?'http':'zip');
 const out='output/effects/'+label+'-'+channel;
@@ -49,7 +50,7 @@ async function run(url,width,height){
  const touch=width<=1024,version=browser.version();
  const session=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,
    serviceWorkers:'block',acceptDownloads:true,offline});
- const page=await session.newPage(),verified=[];
+ const page=await session.newPage(),verified=[],verifyModules=watchModules(page,url);
  const report={width,height,channel,touch,version,offline,steps:[],errors:[],network:[],hashes:{},passed:false};
  const requests=new Map(Object.keys(assets).map(k=>[new URL(k,url).href,k]));requests.set(url.href,'index.html');
  page.setDefaultTimeout(10000);
@@ -106,6 +107,7 @@ async function run(url,width,height){
      assert.equal(await page.locator('script[src$="assets/studio.js"]').getAttribute('integrity'),manifest.integrity);
    }
    await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
+   await verifyModules();
    await click('newDrawing');await $('edRoot').waitFor();await tab('layers');await click('edTool-hand');
    await page.waitForFunction(()=>document.getElementById('edSurface').width===1200);
    assert.deepEqual(await at(600,400),[0,0,0,0]);
@@ -175,7 +177,8 @@ async function run(url,width,height){
      const digest=offline?hash(await readFile(resolve(root,key))):manifest.files[key];
      assert.equal(report.hashes[key],digest,key);
    }
-   if(offline)assert.deepEqual(report.network,[]);
+   await verifyModules(modules.drawing);
+   assert.deepEqual([...report.network].sort(),offline?[]:Object.keys(assets).sort());
    step('Asset hashes, CSP and no unexpected requests');
    report.passed=true;console.log(channel,label,width,report.steps.length,'checks PASS',report.png.slice(0,12));
  }catch(e){

@@ -1,5 +1,6 @@
 // End-to-end painting and selection with real desktop pointer and touch events.
 // --root <unpacked ZIP> | --root dist/web --serve | --url https://.../Image4Agent/
+import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {parseArgs} from 'node:util';
@@ -15,7 +16,7 @@ const {values:a}=parseArgs({options:{url:str,root:str,serve:yes,parallel:yes,cha
 assert(!(a.url&&(a.root||a.serve)));
 const browser=await chromium.launch({channel:a.channel||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
 const root=resolve(a.root||(a.serve?'dist/web':'.')),release=a.url||a.serve;
-const files={'index.html':'text/html','assets/studio.css':'text/css','assets/studio.js':'text/javascript'};
+const files=assetsFor(modules.drawing);
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const manifest=release?JSON.parse(await readFile('dist/web.json','utf8')):null;
 const mode=a.label||(a.url?'azure':a.serve?'sri':'zip');
@@ -50,7 +51,7 @@ async function run(width,height){
  const page=await context.newPage(),cdp=await context.newCDPSession(page);
  const report={mode,width,height,touch,offline,version:browser.version(),steps:[],errors:[],network:[],passed:false};
  const allowed=new Map(Object.keys(files).map(f=>[new URL(f==='index.html'?'':f,target).href,f]));
- const http=[];
+ const http=[],verifyModules=watchModules(page,target);
  page.setDefaultTimeout(9000);
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('websocket',()=>report.errors.push('unexpected socket'));
@@ -123,6 +124,7 @@ async function run(width,height){
    assert.equal(await page.locator('script[src$="assets/studio.js"]').getAttribute('integrity'),manifest.integrity);
    for(const r of http)assert.equal(hash(await r.body()),manifest.files[allowed.get(r.url())]);
   }
+  await verifyModules();
   await click('newDrawing');await canvas.waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('#edSurface').width===1200);
   await settle();
@@ -181,7 +183,8 @@ async function run(width,height){
   assert.deepEqual(clean,erased);
   assert.equal(report.clean.sha256,report.erased.sha256,'selection guides changed the export');
   step('contiguous magic wand masks eraser, unselected pixels unchanged');
-  assert.equal(report.network.length,offline?0:3);
+  await verifyModules(modules.drawing);
+  assert.equal(report.network.length,offline?0:Object.keys(files).length);
   report.passed=true;
   console.log(mode,width,report.steps.length,'stages PASS');
  }catch(e){

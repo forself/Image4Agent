@@ -7,10 +7,7 @@ import {cropEditor} from './crop.js';
 import {landscape} from './landscape.js';
 
 import {adjustments,applyAdjust,encodeTarget} from './adjust.js';
-import '../vendor/model4agent/vision/vision.js';
-import '../vendor/model4agent/vision-panel.js';
-import {layerEditor} from './editor.js';
-import {imageLab} from './vision.js';
+import {loadFeature} from './features.js';
 import {layoutTools} from './layout.js';
 
 init();
@@ -83,8 +80,47 @@ const one=button('downloads','saveOne',t('download'),()=>{
   if(result)download(result.blob,outputName(active,items.indexOf(active)));
 },'download','primary');
 const adjust=adjustments({getActive:()=>active,getFormat:()=>options.format,edit,message});
-const editor=layerEditor({getActive:()=>active,getItems:()=>items,commit:applyImages,appendDrawing,download,releaseModel:()=>lab.releaseModel()});
-const lab=imageLab({getActive:()=>active,getItems:()=>items,commit:applyImages,restore:restoreSource});
+let editor,lab,launchId=0;
+const sharedActions={getActive:()=>active,getItems:()=>items,commit:applyImages};
+async function launch(kind,blank=false){
+  if(busy||document.querySelector('dialog[open]')||(!blank&&!source))return;
+  const drawing=!['object','enhance'].includes(kind);
+  const id=++launchId,item=active;
+  const current=()=>id===launchId&&(blank||item===active)&&!busy&&!document.querySelector('dialog[open]');
+  const group=$(blank?'drawingEntry':'visionTools');
+  group.setAttribute('aria-busy','true');
+  const hint=drawing?'正在載入繪圖工作區…':'正在載入影像處理工具…';
+  const announce=setTimeout(()=>{if(current())status(hint)},120);
+  try{
+    const tools=await loadFeature(drawing?'drawing':'vision');
+    if(!current())return;
+    if(drawing){
+      editor??=tools.layerEditor({...sharedActions,appendDrawing,download,releaseModel:()=>lab?.releaseModel()});
+      await editor.open(kind,blank);
+    }else{
+      lab??=tools.imageLab(sharedActions);
+      await lab.open(kind);
+    }
+  }catch(error){
+    if(current())await message('工具載入失敗',error.message);
+  }finally{
+    clearTimeout(announce);
+    if(id===launchId){
+      for(const el of [$('drawingEntry'),$('visionTools')])el.removeAttribute('aria-busy');
+      if($('status').textContent===hint)status('');
+    }
+  }
+}
+const newDrawing=()=>launch('paint',true);
+button('drawingEntry','newDrawing','新增繪圖',newDrawing,'edit','secondary');
+const tools=[
+  button('visionTools','openEditor','繪圖與圖層',()=>launch('paint'),null,'secondary'),
+  button('visionTools','openOCR','圖片 OCR',()=>launch('ocr'),null,'secondary'),
+  button('visionTools','openRepair','移除物件',()=>launch('repair'),null,'secondary'),
+  button('visionTools','openCutout',t('cutout'),()=>launch('object'),'layers'),
+  button('visionTools','openEnhance',t('enhance'),()=>launch('enhance'),'add')
+];
+const restoreBtn=button('visionTools','aiRestore',t('restore'),restoreSource,'refresh');
 async function appendDrawing(blob){
   const keep=items.filter(i=>!i.demo);
   if(keep.length>=100||keep.reduce((sum,i)=>sum+i.file.size,blob.size)>MAX)throw Error(t('limit'));
@@ -145,7 +181,8 @@ function highlights(){
     item.ui?.element.setAttribute('aria-pressed',String(item===active));
     if(item.ui)item.ui.element.dataset.edited=String(!!(item.crop||item.rotation||item.original));
   }
-  editor.update(!!source);lab.update(!!source,!!active?.original);
+  for(const tool of tools)tool.setDisabled(!source);
+  restoreBtn.element.hidden=!active?.original;
   const many=items.length>1;
   put('total',t('total',{n:items.length}));
   visible('clear',!!items.length&&!active?.demo);
@@ -373,4 +410,4 @@ window.addEventListener('pagehide',e=>{
   railObserver.disconnect();source?.close();teardown();
 });
 refresh();demo().catch(problem);
-if(/^#(?:private[&/])?draw$/.test(location.hash))editor.newDrawing();
+if(/^#(?:private[&/])?draw$/.test(location.hash))newDrawing();

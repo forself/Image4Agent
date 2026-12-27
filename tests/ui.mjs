@@ -1,3 +1,4 @@
+import {assertScriptPolicy} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -30,8 +31,6 @@ const expectedFiles = Object.fromEntries(await Promise.all(files.map(async file 
 // Only the deployed HTML carries SRI. file:// must also work when the browser
 // gives adjacent local files distinct opaque origins.
 const integrity = 'sha256-' + createHash('sha256').update(expectedFiles['assets/studio.js']).digest('base64');
-const ocrIntegrity = 'sha256-' + createHash('sha256').update(await readFile(path.join(root,'vision/ocr-accelerator.js'))).digest('base64');
-const acceleratorIntegrity = 'sha256-' + createHash('sha256').update(await readFile(path.join(root,'vision/accelerator.js'))).digest('base64');
 if (live || rehearsal) {
   const html = expectedFiles['index.html'].toString('utf8');
   assert.equal(html.match(/<script defer/g)?.length, 1, 'Missing or ambiguous script declaration');
@@ -69,12 +68,7 @@ async function guard(ctx, page, row, url) {
   return async () => {
     await Promise.all(pending);
     if (live || rehearsal) {
-      const directives = row.csp.split(';').map(d => d.trim().split(/\s+/));
-      const sources = directives.filter(([key]) => key === 'script-src' || key === 'script-src-elem');
-      assert(sources.some(([key]) => key === 'script-src'), 'Missing script-src response policy');
-      for (const [key, ...values] of sources) assert.deepEqual(values, ["'" + integrity + "'", "'" + acceleratorIntegrity + "'", "'" + ocrIntegrity + "'", "'wasm-unsafe-eval'"], key);
-      assert.deepEqual(directives.find(([key])=>key==='worker-src'),['worker-src','blob:']);
-      assert.deepEqual(directives.find(([key])=>key==='connect-src'),['connect-src',"'none'"]);
+      assertScriptPolicy(row.csp);
       assert.equal(await page.locator('script[src="./assets/studio.js"]').getAttribute('integrity'), integrity);
     }
     assert.deepEqual(row.sha256, expectedHashes, 'Entry page, JavaScript or stylesheet differs from this build');

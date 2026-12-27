@@ -2,6 +2,7 @@
 // node tests/editor-repair.mjs [--root DIR | --http | --url https://.../]
 // --gpu requires the automatic backend to use physical WebGPU for the three
 // main viewports. A separate browser without GPU must always retry on CPU.
+import {startup,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -26,7 +27,7 @@ const objectZip=resolve(object||'../Model4Agent/dist/vision/'+objectModel.archiv
 const mode=url?'azure':http?'http':root?'zip':'file';
 const out='output/editor-repair/'+mode+'-'+channel;
 await mkdir(out,{recursive:true});
-const filenames=['index.html','assets/studio.css','assets/studio.js','vision/accelerator.js'];
+const filenames=[...Object.keys(startup),modules.drawing,modules.vision,'vision/accelerator.js'];
 let target,server;
 if(url){
   const u=new URL(url);assert(u.protocol==='https:'&&!u.search&&!u.hash&&!u.username&&!u.password);
@@ -58,7 +59,7 @@ try {
         const touch=width<1000;
         const ctx=await browser.newContext({offline,viewport:{width,height},isMobile:touch,hasTouch:touch,
           serviceWorkers:'block',acceptDownloads:true});
-        const p=await ctx.newPage();
+        const p=await ctx.newPage(),verifyModules=watchModules(p,target);
         p.setDefaultTimeout(12000);
         const $=id=>p.locator('#'+id);
         const press=async id=>{
@@ -96,6 +97,7 @@ try {
           const [chooser]=await Promise.all([p.waitForEvent('filechooser'),press('pickFiles')]);
           await chooser.setFiles({name:'repair-fixture.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
           await p.waitForFunction(()=>document.querySelector('#preview').width===256&&document.documentElement.dataset.ready==='true');
+          await verifyModules();
           await press('openRepair');
           await $('edMask').waitFor({state:'visible'});
           const mask=$('edMask'),canvas=$('edSurface');
@@ -174,6 +176,7 @@ try {
             await press('edUndo');assert.deepEqual(await snap(),before);
           };
           await press('edPatch');await verifyRepair();mark('quick repair, PNG, undo and redo');
+          await verifyModules(modules.drawing);
           const raw=await readFile(zip);const bad=Buffer.from(raw);bad[1]^=1;
           const pickZip=async data=>{
             await $('edInpaintPack').scrollIntoViewIfNeeded();
@@ -184,8 +187,10 @@ try {
           await $('edInpaintPackFile').setInputFiles({name:'corrupt.zip',mimeType:'application/zip',buffer:bad});
           await waitText(/驗證完整/);
           await press('edMark');await line();
+          await verifyModules(modules.drawing);
           await press('edInpaint');await waitText(/SHA-256|不相符|已損壞/);
           assert.equal((await snap()).hash,before.hash);assert((await count())>500);
+          await verifyModules(modules.drawing,modules.vision);
           mark('reject corrupt model, preserve selection');
           await pickZip(zip);await waitText(/驗證完整/);await press('edInpaint');await waitText(/已加入修補圖層/);
           report.backend=await status();
@@ -193,7 +198,7 @@ try {
           else if(gpu)assert.match(report.backend,/WebGPU/);
           else assert.match(report.backend,/WebGPU|CPU/);
           await verifyLayout();await shot('result');await verifyRepair();mark('local AI repair, PNG, undo and redo');
-          assert.equal(report.requests.length,offline?0:3,'Unexpected download before choosing a segmentation model');
+          assert.equal(report.requests.length,offline?0:filenames.length-1,'Unexpected download before choosing a segmentation model');
           // Use the model rather than brush drags to create a second repair mask.
           // A good foreground mask covers the colored object but excludes the far background.
           assert.equal(await count(),0);
@@ -232,7 +237,8 @@ try {
           if(offline||disabled)assert.equal(extra,0);
           else if(report.objectBackend.includes('WebGPU'))assert.equal(extra,1);
           else assert(extra<=1);
-          assert.equal(report.requests.length,offline?0:3+extra);
+          await verifyModules(modules.drawing,modules.vision);
+          assert.equal(report.requests.length,offline?0:filenames.length-1+extra);
           mark('local object model, automatic repair mask, AI removal and PNG');
           report.pass=true;console.log(mode,id,report.backend,'PASS');
         } catch(e){

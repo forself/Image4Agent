@@ -9,14 +9,16 @@ import {chromium} from 'playwright';
 
 // --portrait optionally supplies a local 512 × 512 NASA astronaut fixture for
 // checking actual head, background and accessory coverage in the two PP masks.
-const {values:{root,url,portrait,width:onlyWidth,packages,'objects-only':objectsOnly,'modes-only':modesOnly,'require-gpu':strictGPU,'cpu-device':cpuDevice,photo,'sri-local':rehearsal}}=parseArgs({options:{
+const {values:{root,url,portrait,width:onlyWidth,packages,'objects-only':objectsOnly,'modes-only':modesOnly,'require-gpu':strictGPU,'cpu-device':cpuDevice,photo,'sri-local':rehearsal,'use-adapter-luid':adapter}}=parseArgs({options:{
   root:{type:'string'},url:{type:'string'},portrait:{type:'string'},width:{type:'string'},packages:{type:'string'},
+  'use-adapter-luid':{type:'string'},
   'modes-only':{type:'boolean'},'require-gpu':{type:'boolean'},'cpu-device':{type:'boolean'},
   'objects-only':{type:'boolean'},photo:{type:'string'},'sri-local':{type:'boolean'}
 }});
 assert([root,url,rehearsal].filter(Boolean).length<=1,'Choose only one of --root, --url and --sri-local');
 assert(!(modesOnly&&objectsOnly));
 assert(!(strictGPU&&cpuDevice));
+assert(!adapter||(!cpuDevice&&/^\d+,\d+$/.test(adapter)),'Expected an adapter LUID pair');
 assert(!photo||objectsOnly,'--photo requires --objects-only');
 const project=fileURLToPath(new URL('../',import.meta.url));
 const accelerator='vision/accelerator.js';
@@ -47,7 +49,7 @@ const out=resolve(project,'output/playwright/'+(modesOnly?'modes-':objectsOnly?'
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({
   ...(process.env.CHROMIUM_SHELL?{executablePath:process.env.CHROMIUM_SHELL}:{channel:'msedge'}),
-  args:cpuDevice?['--disable-gpu']:[]
+  args:cpuDevice?['--disable-gpu']:adapter?['--use-adapter-luid='+adapter]:[]
 });
 try{
   const views=[[1366,900],[768,1024],[390,844],[320,740],[1440,900]];

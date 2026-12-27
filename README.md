@@ -35,6 +35,8 @@
 - **優先 WebGPU**　嘗試使用顯示卡。部分運算仍可能由 CPU 執行。WebGPU 不支援、啟動失敗、連線中斷、逾時或運算失敗時，會使用已驗證的原始 ZIP 改用 CPU 重試。取消操作或模型驗證失敗不會重試。
 - **僅 CPU**　直接使用模型 ZIP 隨附的 WebAssembly 引擎。若整個工作階段只使用 CPU，就不需要讀取額外的顯示卡引擎。
 
+七款影像模型共用相同的加速器。若同源 HTTP(S) 加速器腳本載入中斷，程式會等待 350 毫秒再以原網址及原 SRI 重試一次。兩次都失敗便切回 CPU。瀏覽器不會區分網路中斷、CSP 或 SRI 阻擋。開啟本機檔案、取消、逾時或內容雜湊驗證失敗都不會重試下載。面板會顯示重試狀態和切回 CPU 的階段。
+
 首次嘗試加速時會從同站或解壓縮目錄按需讀取 `vision/accelerator.js`。引擎初始化和著色器編譯可能使單張處理較慢。WebGPU 通常需要更多記憶體，輸出像素也可能略有差異。BiRefNet Lite 512 遇到不支援半精度的顯示卡時會暫時轉為單精度，原始 ZIP 不變。裝置資源有限時先選「僅 CPU」並試做小圖。若作業系統直接關閉分頁，頁面無法自動重試。
 
 ### 模型下載
@@ -67,7 +69,7 @@
 
 沒有上傳、分析追蹤、遠端字型或持久化儲存。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
 
-原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.6.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
+原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.7.2 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
 
 ## 開發與驗證
 
@@ -78,8 +80,9 @@
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
 - `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。
-- `npm run vendor:vision` 從相鄰的 Model4Agent 1.6.0 更新共用面板、影像程式、加速器和授權文件。來源提交與 SHA-256 記錄於 [sources.json](vendor/model4agent/sources.json)。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
+- `npm run vendor:vision` 從相鄰的 Model4Agent 1.7.2 更新共用面板、影像程式、加速器和授權文件。來源提交與 SHA-256 記錄於 [sources.json](vendor/model4agent/sources.json)。一般建置直接驗證已納入版本管理的副本。執行 `node scripts/vendor-vision.mjs --upstream` 可以逐檔比對來源。
 - `npm run test:web` 重新產生正式站檔案並測試完整性政策。`npm run test:tools` 包含進階工具、拼接分割和影像測試，需先在相鄰 Model4Agent 建立七個影像包。
+- `npm run test:resources` 會在本機測試七個模型的斷線重試與 CPU 回退，須在相鄰 Model4Agent 保留七份模型 ZIP，且測試機須支援硬體 WebGPU。
 - `npm run test:modes` 使用 U²-NetP 實測預設自動、僅 CPU 和優先 WebGPU 三種模式、卸載與預覽失效。可加 `-- --cpu-device` 在停用 GPU 的瀏覽器中核對 CPU 重試結果，或加 `-- --require-gpu` 確認支援的測試機實際使用 WebGPU。支援 `--sri-local`、`--url` 與 `--root`。
 - `npm run test:objects` 使用兩個物件模型 ZIP，在 1366、768、390 像素寬的視窗測試推論、模型切換、透明 PNG 匯出與還原。可在 `--` 後加 `--photo <本機測試圖>`（最長邊至多 1120 像素，主體和背景須清楚），以及 `--root <離線解壓目錄>`、`--sri-local` 或 `--url <正式站 HTTPS 網址>` 其中一項。平板及手機採瀏覽器觸控模擬。
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
@@ -90,7 +93,9 @@ Use the advanced controls to cap JPEG/WebP output size, adjust color, flip, wate
 
 **Automatic acceleration** is the default in the image studio. Model4Agent chooses WebGPU or CPU by model and device. Auto keeps MODNet on CPU. It also keeps BiRefNet Lite 512, PP-Matting and Swin-UNet Photo on CPU on devices that report 4 GiB of memory or less. Prefer WebGPU (優先 WebGPU) tries GPU inference. Some operations still run on CPU. CPU only (僅 CPU) uses the verified ZIP runtime. Changing mode unloads the model and clears unapplied previews and brush edits.
 
-The panel shows the actual engine, timing and fallback reason. If WebGPU is unavailable, fails, times out or loses its device, the verified CPU engine takes over. Invalid model ZIPs and canceled operations do not trigger a retry. Keep the tab open. If the operating system terminates the tab, the app cannot retry. The accelerator loads on demand from `vision/accelerator.js`, bundled with Model4Agent 1.6.0 and ONNX Runtime Web 1.31.1 (MIT). Startup can take longer and GPU inference may use more memory. BiRefNet Lite 512 uses a temporary FP32 conversion on devices without shader-f16. Review the result for changes in edges or fine details.
+All seven vision models use the same accelerator. A same-origin HTTP(S) script load error triggers one retry after 350 ms with the same URL, SRI and CSP. File URLs, timeouts, failed payload checks and cancellations never trigger a second request. The controls show whether a second request was made.
+
+The panel shows the actual engine, timing and fallback reason. If WebGPU is unavailable, fails, times out or loses its device, the verified CPU engine takes over. Invalid model ZIPs and canceled operations do not trigger a retry. Keep the tab open. If the operating system terminates the tab, the app cannot retry. The accelerator loads on demand from `vision/accelerator.js`, bundled with Model4Agent 1.7.2 and ONNX Runtime Web 1.31.1 (MIT). Startup can take longer and GPU inference may use more memory. BiRefNet Lite 512 uses a temporary FP32 conversion on devices without shader-f16. Review the result for changes in edges or fine details.
 
 Extract the complete ZIP, keeping `assets`, `vision` and `licenses`, and open `index.html` in a recent Chrome or Edge browser. No server, Node.js or internet connection is required at runtime. Try the built-in image, then choose, drop or paste static JPEG, PNG or WebP files. The first successful import replaces the sample.
 

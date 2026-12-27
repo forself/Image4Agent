@@ -45,11 +45,11 @@
     "../Bricks4Agent/packages/javascript/browser/ui_components/viz/index.js"
   ],
   "files": {
-    "assets/studio.js": "8f6ad75f182c2da13bf42d8db081f614baa760aff8b2640a0859bc39bca56c5b",
-    "vision/accelerator.js": "6799a5a5bf8b2e40118b28fdcbd14aad9a674619e0b88a717e3c2bf8b3dcfed6",
-    "vendor/model4agent/sources.json": "a1e597da09d5c17bf5bbc2b8c0414d3bf8d6a93536aceb5d89ad6f9ebeb8b11a",
+    "assets/studio.js": "26dad0aa6b3cefb147806d0463110db8420857e1ea17264f0a00c8568f80043c",
+    "vision/accelerator.js": "be2ee5c7badb6ede7e10b88845fe94bc1f93061b752cf8bfcea754252fd3a027",
+    "vendor/model4agent/sources.json": "a42197d3b3e6d99d8843b7c03eaa428f0c8cc9b700d694688c519cc740dea7b5",
     "assets/studio.css": "5e4a8ee4b176d6289ffc33ed23447c77a1b87b0f02d811b4b69c5982f116d206",
-    "index.html": "323472d140cf57518e79bbc6586357401f92bc5abad8db8166f2ff0afd2de4be",
+    "index.html": "78d91797980fb8b91a7236753521923d4b75fa164ce17a1d0dee89dc9a43a9df",
     "licenses/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
     "licenses/BiRefNet-MIT.txt": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb",
     "licenses/Bricks4Agent-MIT.txt": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f",
@@ -66,6 +66,6 @@
     "licenses/unicode.txt": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
     "licenses/licenses-LICENSE-jsonhpp.txt": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86",
     "licenses/licenses-LICENSE-shaderc.txt": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256",
-    "NOTICE.txt": "a7ecfd04d0126d9ae89177e403719cc3133797d6f608ca7aaa982b975e952c48"
+    "NOTICE.txt": "f7d66320ae656ef67a74a24593f5b58e9731dcd2adb906fec4c083faf4c4c8bb"
   }
 }

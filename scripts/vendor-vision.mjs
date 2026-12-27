@@ -20,12 +20,20 @@ export const names=['vision/vision.js','vision-panel.js','vision-panel.css','vis
 // Store these at their final paths, with no second copy inside the client bundle.
 export const local=name=>name===accelerator?name:name.startsWith('model-notices/')?
   'licenses/'+name.slice('model-notices/'.length):root+name;
-const revision=refresh||compare?git('rev-parse','HEAD'):json(lock).revision;
+const revision=refresh?git('rev-parse','HEAD'):json(lock).revision;
 assert.match(revision,/^[a-f0-9]{40}$/);
-const out={project:'https://github.com/forself/Model4Agent',version:'1.6.0',revision,files:{},notices:{}};
+const out={project:'https://github.com/forself/Model4Agent',version:'1.7.2',revision,files:{},notices:{}};
 if(refresh||compare){
   assert.equal(json(upstream+'package.json').version,out.version);
-  assert.equal(git('status','--porcelain','--','package.json',...names,'model-notices/sources.json','model-notices/origins.json'),'','Commit the Model4Agent sources before pinning');
+  const inputs=[...names,'model-notices/sources.json','model-notices/origins.json'];
+  assert.equal(git('status','--porcelain','--','package.json',...inputs),'','Commit the Model4Agent sources before pinning');
+  if(compare){
+    // Other model families may advance after this client's release. Verify
+    // the exact pinned sources and reject any drift in all consumed files.
+    git('merge-base','--is-ancestor',revision,'HEAD');
+    assert.equal(JSON.parse(git('show',revision+':package.json')).version,out.version);
+    assert.equal(git('diff','--name-only',revision,'HEAD','--',...inputs),'','Model4Agent vision files changed');
+  }
   const records={...json(upstream+'model-notices/origins.json'),...json(upstream+'model-notices/sources.json')};
   for(const name of runtimeNotices)out.notices[name]=records[name];
 }else out.notices=json(lock).notices;
@@ -48,7 +56,7 @@ assert(client.includes(accelerator),'Expected a relative accelerator URL');
 export const gpu=JSON.parse(client.split('/* BEGIN GPU */')[1].split('/* END GPU */')[0]);
 const data=bytes(accelerator);
 assert.equal(gpu.integrity,'sha256-'+sha(data,'base64'));
-const payload=/^globalThis\.__m4aGPU_1=(\[.*\]);$/.exec(data.toString().trim());
+const payload=/^document\.currentScript\.m4aParts=(\[.*\]);$/.exec(data.toString().trim());
 assert(payload,'Unexpected WebGPU loader format');
 const compressed=JSON.parse(payload[1]);
 assert.equal(compressed.length,2);

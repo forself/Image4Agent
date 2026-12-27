@@ -1,9 +1,9 @@
 Image4Agent {{VERSION}}
 元件與授權 / Components and licenses
 
-Model4Agent 1.6.0 提供影像模型清單、離線驗證、顯示卡加速、CPU 自動重試、進度和管理面板，採 MIT。主程式不含權重。各模型 ZIP 隨附原本的 CPU 引擎、權重與授權文件。
-Model4Agent 1.6.0 supplies the image catalog, local verification, GPU acceleration, automatic CPU retry, progress and controls under MIT. The application contains no model weights. Each model ZIP includes its original CPU engine, weights and license texts.
-https://github.com/forself/Model4Agent/tree/v1.6.0
+Model4Agent 1.7.2 提供影像模型清單、離線驗證、顯示卡加速、CPU 自動重試、進度和管理面板，採 MIT。主程式不含權重。各模型 ZIP 隨附原本的 CPU 引擎、權重與授權文件。
+Model4Agent 1.7.2 supplies the image catalog, local verification, GPU acceleration, automatic CPU retry, progress and controls under MIT. The application contains no model weights. Each model ZIP includes its original CPU engine, weights and license texts.
+https://github.com/forself/Model4Agent/tree/v1.7.2
 
 隨附的 vision/accelerator.js 使用 Microsoft ONNX Runtime Web 1.31.1（MIT）提供 WebGPU 推論。Model4Agent 以 esbuild 合併並壓縮 JavaScript，將工作執行緒與未修改的 WebAssembly 壓縮封裝供離線使用。請保留 licenses/ort-MIT.txt、licenses/ort-ThirdPartyNotices.txt 及 licenses 內全部相依授權與免責原文。
 The included vision/accelerator.js uses Microsoft ONNX Runtime Web 1.31.1 (MIT) for WebGPU inference. Model4Agent bundles and minifies JavaScript with esbuild and compresses the worker and unmodified WebAssembly for offline use. Retain licenses/ort-MIT.txt, licenses/ort-ThirdPartyNotices.txt and all other dependency licenses and disclaimers in licenses.

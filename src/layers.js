@@ -4,10 +4,12 @@ import {shapes,blends,clip,ctx,check,dimensions,surface,copy,defaults,change,rec
   draw,hit,position,center,bounds,rotate,maxLayers,encode,restoreRecord} from './layers-model.js';
 import {beginStroke,maskFor} from './layers-brush.js';
 
+import {paintLayers,effectDefaults,clipHit} from './effects.js';
+import {lassoSelection,wandSelection,invertSelection,featherSelection,drawSelection} from './selection.js';
 export {blends};
 const transforms=['move','scale','rotate'];
 const brushes=['brush','eraser','fill','clone','mosaic','blur','mask','reveal'];
-const tools=[...transforms,...brushes,...shapes,'polygon','text','hand','picker','cloneSource','select'];
+const tools=[...transforms,...brushes,...shapes,'polygon','text','hand','picker','cloneSource','select','pen','node','lasso','wand'];
 const groupOf=(s,l)=>l.group?s.layers.filter(p=>p.group===l.group):[l];
 const find=(s,id=s.activeId)=>s.layers.find(l=>l.id===id);
 const patch=(s,id,value)=>({...s,layers:s.layers.map(l=>l.id===id?value:l)});
@@ -67,7 +69,7 @@ export function createLayers(canvas,hooks={}){
   };
   function composite(g){
     g.clearRect(0,0,width,height);
-    for(const l of state.layers)draw(g,l);
+    paintLayers(g,state.layers,draw);
   }
   function flatten(){
     gesture?.stroke?.flush();
@@ -77,13 +79,11 @@ export function createLayers(canvas,hooks={}){
   function layerCanvas(id=state.activeId){
     const l=find(state,id);check(l,'找不到所選圖層。');
     const c=surface(width,height);
-    if(l.type==='adjustment')for(const lower of state.layers){
-      if(lower===l)break;
-      draw(ctx(c),lower);
-    }
-    draw(ctx(c),l,true);return c;
+    paintLayers(ctx(c),state.layers,draw,id);return c;
   }
+  const ratio=()=>hooks.ratio?.()||width/(canvas.getBoundingClientRect().width||width);
   function guides(){
+    hooks.onGuides?.(context,api);
     const l=active(),outline=transforms.includes(tool)&&l?.visible;
     if(polygon.length){
       const g=context;
@@ -95,9 +95,8 @@ export function createLayers(canvas,hooks={}){
       else{if(options.dashed)g.setLineDash([options.size*3,options.size*2]);g.stroke()}
       g.restore();
     }
-    if(!options.grid&&!outline&&!polygon.length&&!selection&&!(clone&&tool==='clone'))return;
-    const box=canvas.getBoundingClientRect();
-    const px=box.width?width/box.width:1;
+    if(!options.grid&&!outline&&!polygon.length&&!selection&&!gesture?.lasso&&!(clone&&tool==='clone'))return;
+    const px=ratio();
     const theme=getComputedStyle(canvas);
     const light=theme.getPropertyValue('--cl-paper'),dark=theme.getPropertyValue('--cl-teal-800');
     if(!light||!dark){
@@ -128,13 +127,14 @@ export function createLayers(canvas,hooks={}){
     for(const p of polygon){
       g.moveTo(p.x+4*px,p.y);g.arc(p.x,p.y,4*px,0,Math.PI*2);
     }
-    if(selection)g.rect(selection.x,selection.y,selection.width,selection.height);
+
     if(clone&&tool==='clone'){
       g.moveTo(clone.x-8*px,clone.y);g.lineTo(clone.x+8*px,clone.y);
       g.moveTo(clone.x,clone.y-8*px);g.lineTo(clone.x,clone.y+8*px);
     }
     g.lineWidth=px*1.5;g.strokeStyle=light;g.stroke();
     g.strokeStyle=dark;g.setLineDash([px*5,px*4]);g.stroke();g.restore();
+    drawSelection(g,selection,gesture?.lasso,px,light,dark);
   }
   function render(){
     cancelAnimationFrame(frame);frame=0;
@@ -265,7 +265,7 @@ export function createLayers(canvas,hooks={}){
   function replace(source,id=state.activeId,whole=false){
     cancel();const l=find(state,id);unlock(l);
     const image=copy(source);
-    const next=record(id,'image',whole?{...l,x:0,y:0,width,height,rotation:0,flipX:false,flipY:false,
+    const next=record(id,'image',whole?{...l,...effectDefaults(options.color),x:0,y:0,width,height,rotation:0,flipX:false,flipY:false,
       opacity:1,brightness:100,contrast:100,saturation:100,hue:0}:l,options,image);
     next.group=l.group;
     if(!whole)next.mask=l.mask;
@@ -314,6 +314,7 @@ export function createLayers(canvas,hooks={}){
   function clearSelection(){cancel();selection=null;notify('selection')}
 
   function point(ev){
+    if(hooks.point)return hooks.point(ev);
     const box=canvas.getBoundingClientRect();
     const x=(ev.clientX-box.left)*width/(box.width||width);
     const y=(ev.clientY-box.top)*height/(box.height||height);
@@ -327,7 +328,7 @@ export function createLayers(canvas,hooks={}){
     for(let i=state.layers.length-1;i>=0;i--){
       const l=state.layers[i];
       if(l.type==='adjustment'&&l.id!==state.activeId)continue;
-      if(hit(l,p))return l;
+      if(hit(l,p)&&clipHit(state.layers,i,p,hit))return l;
     }
     return null;
   }
@@ -369,7 +370,7 @@ export function createLayers(canvas,hooks={}){
     commit(next,'draw');return true;
   }
   function vertex(p){
-    const px=width/(canvas.getBoundingClientRect().width||width),now=performance.now();
+    const px=ratio(),now=performance.now();
     const n=polygon.length;
     if(n>=3&&distance(p,polygon[0])<6*px){finishPolygon();return}
     if(n&&distance(p,polygon[n-1])<3*px){
@@ -383,7 +384,7 @@ export function createLayers(canvas,hooks={}){
   const align=p=>options.grid&&([...shapes,'polygon','text','select'].includes(tool))
     ?{...p,x:snap(p.x),y:snap(p.y)}:p;
   function down(ev){
-    if(disposed||batch||tool==='hand'||ev.defaultPrevented||ev.button!==0)return;
+    if(disposed||batch||['pen','node','hand'].includes(tool)||ev.defaultPrevented||(ev.button!==0&&!(ev.pointerType==='pen'&&ev.button===5)))return;
     if(ev.isPrimary===false){
       if(ev.pointerType==='touch')cancel();
       return;
@@ -405,7 +406,9 @@ export function createLayers(canvas,hooks={}){
     }
     const g=gesture={id:ev.pointerId,start:p,last:p,before:state,selection};
     canvas.setPointerCapture(ev.pointerId);
-    if(tool==='select')selection=area(p,p,width,height);
+    if(tool==='wand')selection=wandSelection(flatten(),p,options.tolerance);
+    else if(tool==='lasso'){g.lasso=[p];selection=null}
+    else if(tool==='select')selection=area(p,p,width,height);
     else if(transforms.includes(tool)){
       const l=active();writeable(l);
       g.members=groupOf(state,l);g.members.forEach(unlock);
@@ -424,6 +427,8 @@ export function createLayers(canvas,hooks={}){
     if(p.x===g.last.x&&p.y===g.last.y)return;
     g.last=p;
     if(g.stroke){g.stroke.stamp(p);return}
+    if(tool==='wand')return;
+    if(tool==='lasso'){if(g.lasso.length<8192)g.lasso.push(p);return}
     if(tool==='select'){selection=area(g.start,p,width,height);return}
     if(shapes.includes(tool)){
       const l=active();
@@ -463,9 +468,10 @@ export function createLayers(canvas,hooks={}){
     const g=gesture;
     if(g?.id!==ev.pointerId)return;
     dragTo(point(ev),ev.shiftKey);
-    g.stroke?.flush();
+    g.stroke?.finish();
     const next=state;
-    if(tool==='select'){
+    if(['lasso','wand','select'].includes(tool)){
+      if(tool==='lasso')selection=lassoSelection(g.lasso,width,height);
       gesture=null;notify('selection');return;
     }
     if(shapes.includes(tool)&&distance(g.start,g.last)<1){cancel();return}
@@ -507,6 +513,9 @@ export function createLayers(canvas,hooks={}){
     invertMask:id=>editMask(id,true),clearMask:id=>editMask(id,false),
     undo:()=>history(past,future,'undo'),redo:()=>history(future,past,'redo'),batch:transaction,
     serialize:()=>encode(gesture?.before||state,width,height),restore,
+    tap:down,ratio,refresh:render,
+    invertSelection(){cancel();selection=invertSelection(selection,width,height);notify('selection')},
+    featherSelection(radius){cancel();selection=featherSelection(selection,width,height,radius);notify('selection')},
     render,flatten,layerCanvas,clearSelection,finishPolygon,cancel,destroy,point,pick,hitTest
   };
   return api;

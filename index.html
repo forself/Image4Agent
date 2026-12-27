@@ -6,7 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Image4Agent · 圖片工具箱</title>
-  <meta name="description" content="直接在瀏覽器批次轉換 JPG、PNG、WebP，壓縮、調整尺寸、裁切及旋轉圖片。可離線使用。">
+  <meta name="description" content="離線繪圖、向量編輯、影像修補，直接在瀏覽器批次轉換 JPG、PNG、WebP，壓縮、調整尺寸、裁切及旋轉圖片。可離線使用。">
+  <meta property="og:title" content="Image4Agent · 圖片工具箱與繪圖工作區">
+  <meta property="og:description" content="在瀏覽器繪圖、編輯圖層、匯入 SVG，並在本機批次處理圖片。">
+  <meta property="og:type" content="website">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <link rel="icon" href="data:,">
@@ -25,7 +28,7 @@
   <main class="wrap app-frame" id="studio" tabindex="-1">
     <section id="work" aria-label="圖片編輯">
       <div class="bar editbar">
-        <div class="tools" id="import"><div id="open"></div><span data-t="drop"></span></div>
+        <div class="tools" id="import"><div id="open"></div><div id="drawingEntry"></div><span data-t="drop"></span></div>
         <div class="tools" id="edit"></div>
       </div>
       <section id="board" aria-label="畫布">
@@ -73,11 +76,12 @@
     </aside>
     <div id="drag" hidden data-t="release"></div>
   </main>
-  <footer class="wrap bar"><span>Image4Agent · 0.6.0</span><div id="credits"></div></footer>
+  <footer class="wrap bar"><span>Image4Agent · 0.7.0</span><div id="credits"></div></footer>
   <div id="dialogs" hidden>
-    <section id="edRoot" aria-label="圖層編輯器">
-     <div id="edTop"><div class="ed-row"><h2>圖層編輯器</h2><span id="edCount"></span></div><div id="edCommands"></div></div>
+    <section id="edRoot" aria-label="繪圖工作區">
+     <div id="edTop"><div class="ed-row"><h2>繪圖工作區</h2><span id="edDocument"></span><span id="edCount"></span></div><div id="edCommands"></div></div>
      <div id="edMain">
+      <div id="edRail" role="group" aria-label="常用繪圖工具"></div>
       <div id="edCanvas">
        <div id="edViewport"><div id="edStack">
         <canvas id="edSurface" tabindex="0" aria-label="圖片編輯畫布"></canvas>
@@ -90,7 +94,7 @@
      </div>
      <div id="edBottom"><div id="edStatus" role="status"></div><div id="edProgress" hidden></div></div>
     </section>
-    <div id="guide"><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「圖片 OCR」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
+    <div id="guide"><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「圖片 OCR」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
       <h2 data-t="guide"></h2>
       <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol>
       <p data-t="limits"></p><p data-t="safety"></p>

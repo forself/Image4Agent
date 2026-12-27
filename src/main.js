@@ -83,8 +83,17 @@ const one=button('downloads','saveOne',t('download'),()=>{
   if(result)download(result.blob,outputName(active,items.indexOf(active)));
 },'download','primary');
 const adjust=adjustments({getActive:()=>active,getFormat:()=>options.format,edit,message});
-const editor=layerEditor({getActive:()=>active,getItems:()=>items,commit:applyImages,download,releaseModel:()=>lab.releaseModel()});
+const editor=layerEditor({getActive:()=>active,getItems:()=>items,commit:applyImages,appendDrawing,download,releaseModel:()=>lab.releaseModel()});
 const lab=imageLab({getActive:()=>active,getItems:()=>items,commit:applyImages,restore:restoreSource});
+async function appendDrawing(blob){
+  const keep=items.filter(i=>!i.demo);
+  if(keep.length>=100||keep.reduce((sum,i)=>sum+i.file.size,blob.size)>MAX)throw Error(t('limit'));
+  let n=1;
+  while(keep.some(i=>i.file.name==='繪圖-'+n+'.png'))n++;
+  const file=new File([blob],'繪圖-'+n+'.png',{type:'image/png'}),bitmap=await decode(file);
+  const item=previewItem(file,bitmap);items=keep.concat(item);readId++;
+  options.format='png';refresh();rebuild();await select(item,bitmap);
+}
 async function applyImages(changes,transparent){
   const next=[];
   let size=0,selected;
@@ -364,3 +373,4 @@ window.addEventListener('pagehide',e=>{
   railObserver.disconnect();source?.close();teardown();
 });
 refresh();demo().catch(problem);
+if(/^#(?:private[&/])?draw$/.test(location.hash))editor.newDrawing();

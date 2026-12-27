@@ -28,7 +28,7 @@ h2{font-size:var(--cl-font-size-2xl);letter-spacing:-.02em}
 h3{font-size:var(--cl-font-size-lg);font-weight:650}
 button,[type=range],.checkbox{touch-action:manipulation}
 :focus-visible,.checkbox:has(input:focus-visible){outline:3px solid var(--cl-primary);outline-offset:3px}
-#studio:focus{outline:none}
+#studio:focus-visible{outline:2px solid var(--cl-primary);outline-offset:var(--cl-space-xs)}
 #skip a{position:fixed;top:-100px;z-index:5;background:var(--cl-paper);padding:var(--cl-space-xl)}
 #skip a:focus{top:4px;left:6px}
 .wrap{width:min(1380px,94%);margin-inline:auto}
@@ -48,7 +48,7 @@ header .tools{gap:24px}
 .basic-btn--css:not(:disabled):hover{transform:translateY(-1px);background:var(--cl-bg-hover);border-color:transparent}
 .basic-btn--css:not(:disabled):active{transform:scale(.98)}
 .basic-btn--css[data-button-variant=primary]:not(:disabled):hover{background:var(--cl-primary-dark)}
-#guideBtn{border:var(--line);padding-inline:16px}
+#guideBtn{border:var(--line);padding-inline:16px;background:var(--cl-paper)}
 #guideBtn,#pickFiles{gap:8px}
 #pickFiles{padding-inline:20px;min-width:132px}
 #pickFiles .basic-btn__icon,.basic-btn--primary .basic-btn__icon{color:var(--cl-paper)}
@@ -68,6 +68,7 @@ header .tools{gap:24px}
   background-size:14px 14px;
 }
 .screenbar,.caption{padding-inline:19px}
+.screenbar,.caption{background:var(--cl-paper);color:var(--cl-blue-grey-700)}
 #kind{letter-spacing:.04em;font-size:var(--cl-font-size-md);font-weight:600;color:var(--cl-blue-grey-700)}
 #stage,.cropstage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
 #stage{padding:6px 4% 4px}
@@ -132,7 +133,7 @@ header .tools{gap:24px}
 .result{margin-top:auto;border-top:var(--line);padding-top:20px}
 .metrics{gap:12px;margin:10px 0 3px;font-size:var(--cl-font-size-xl);color:var(--cl-text-secondary);height:36px}
 #change.larger,#problem{color:var(--cl-deep-orange-900)}
-#inputBytes:empty~*{visibility:hidden}#after{font-size:var(--cl-font-size-3xl);font-weight:700;letter-spacing:-.025em;color:var(--cl-text)}
+#inputBytes:empty~*{visibility:hidden}#after{font-size:var(--cl-font-size-lg);font-weight:700;letter-spacing:-.025em;color:var(--cl-text)}
 #target{min-height:20px}
 #downloads{display:flex;flex-direction:column;gap:8px}
 #downloads button{width:100%;min-height:50px;font-size:var(--cl-font-size-xl);gap:8px}
@@ -179,7 +180,7 @@ footer{padding-block:18px 24px}
   #view .basic-btn--css{min-height:44px}
   #board{grid-template-rows:60px minmax(0,1fr) 36px}
   #queueHead{margin:8px 0 0}
-  #queue{min-height:76px}
+  #queue{min-height:76px;margin-bottom:var(--cl-space-lg)}
   #qualityRange,#range{height:44px}
 }
 @media(max-width:670px){
@@ -203,7 +204,7 @@ footer{padding-block:18px 24px}
   .caption,.screenbar{padding-inline:12px}
   #view .basic-btn--css{padding-inline:9px}
   #batch .basic-btn{font-size:var(--cl-font-size-sm);padding-inline:5px}
-  #total{font-size:var(--cl-font-size-lg)}
+  #total{font-size:var(--cl-font-size-xl)}
   #queueHead{gap:0;flex-wrap:wrap;margin-top:6px}
   #settings{display:flex;gap:18px;padding:18px;align-items:stretch}
   #downloads{align-self:stretch}

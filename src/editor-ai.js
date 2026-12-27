@@ -110,7 +110,7 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
     download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Image4Agent-ocr.json');
     return '批次完成 '+data.length+' 張，已匯出 JSON';
    }
-   const rect=e.selection?.width&&e.selection.height?{...e.selection}:null;
+   const sel=e.selection,rect=sel?.width&&sel.height?{x:sel.x,y:sel.y,width:sel.width,height:sel.height}:null;
    const lines=await infer(cut(e.flatten(),rect));options.signal.throwIfAborted();
    if(!lines.length)throw Error('empty');
    boxes=lines.map(b=>({...b,text:b.text.replace(/[\r\n]+/g,' '),box:b.box.map((n,i)=>Math.round(n+(i%2?rect?.y||0:rect?.x||0)))}));
@@ -209,20 +209,29 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
   $('edMark').setAttribute('aria-pressed',String(!erase));
   $('edUnmark').setAttribute('aria-pressed',String(erase));
  }
- function clearMask(){mask.width=e.width;mask.height=e.height;masked=false;painting=false}
+ let backup;
+ function interrupt(){
+  if(painting&&backup){const g=mask.getContext('2d');g.clearRect(0,0,e.width,e.height);if(backup.image)g.drawImage(backup.image,0,0);masked=backup.masked}
+  painting=false;backup=null;
+ }
+ function clearMask(){backup=null;mask.width=e.width;mask.height=e.height;masked=false;painting=false}
  mask.addEventListener('pointerdown',ev=>{
   if(controller||ev.button!==0)return;
+  if(ev.pointerType==='touch'){
+   backup={masked};
+   if(masked){backup.image=surface(e.width,e.height);backup.image.getContext('2d').drawImage(mask,0,0)}
+  }
   painting=true;mask.setPointerCapture(ev.pointerId);prev=null;paint(ev);
  });
  function paint(ev){
   if(!painting||!mask.hasPointerCapture(ev.pointerId))return;
-  const b=mask.getBoundingClientRect(),x=(ev.clientX-b.left)*mask.width/b.width,y=(ev.clientY-b.top)*mask.height/b.height;
+  const {x,y}=e.point(ev);
   const g=mask.getContext('2d');g.globalCompositeOperation=erase?'destination-out':'source-over';
   g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--cl-teal-800').trim();g.lineWidth=drawSize;g.lineCap='round';
   g.beginPath();g.moveTo(prev?.x??x,prev?.y??y);g.lineTo(x+.001,y);g.stroke();prev={x,y};masked=true;
  }
  mask.addEventListener('pointermove',paint);
- mask.addEventListener('lostpointercapture',()=>{painting=false});
+ mask.addEventListener('lostpointercapture',()=>{backup=null;painting=false});
  function repairNow(ai){
   if(!masked)return status('請先塗抹要移除的位置。');
   if(ai&&!files.inpaint)return status('請先選擇 '+model.archive);
@@ -244,5 +253,5 @@ export function imageAI({e,pages,openTab,status,run,download,items,readItem,base
   if(tab==='ocr'){oc.prepend(pref);e.setTool('select');showMarkers()}
  }
  function reset(){controller?.abort();boxes=[];snapshot=transcript.value='';hideMarkers();clearMask()}
- return {enter,reset,privacy,stop(){controller?.abort()},get busy(){return Boolean(controller)}};
+ return {enter,reset,privacy,interrupt,stop(){controller?.abort()},get busy(){return Boolean(controller)}};
 }

@@ -5,19 +5,20 @@ const ctx=canvas=>canvas.getContext('2d');
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const rowsFor=width=>Math.max(1,Math.floor(524288/width));
 
-export function flood(canvas,x,y,tolerance=0,selection=null,color){
-  const {width,height}=canvas,out=surface(width,height);
+export function contiguousMask(canvas,x,y,tolerance=0,selection=null){
+  const {width,height}=canvas;
   const box=selection??{x:0,y:0,width,height};
   const left=Math.max(0,box.x),top=Math.max(0,box.y);
   const w=Math.min(width,box.x+box.width)-left,h=Math.min(height,box.y+box.height)-top;
   x=Math.floor(x)-left;y=Math.floor(y)-top;
-  if(!(x>=0&&x<w&&y>=0&&y<h))return out;
-  const src=ctx(canvas),dst=ctx(out),rows=rowsFor(w);
+  if(!(x>=0&&x<w&&y>=0&&y<h))return null;
+  const src=ctx(canvas),rows=rowsFor(w),region=selection?.mask;
   const [r,g,b,a]=src.getImageData(left+x,top+y,1,1).data;
   const limit=clamp(tolerance,0,255),mask=new Uint8Array(w*h);
   for(let j=0;j<h;j+=rows){
     const data=src.getImageData(left,top+j,w,Math.min(rows,h-j)).data;
     for(let i=0,k=j*w;i<data.length;i+=4,k++){
+      if(region&&!region[(top+Math.floor(k/w))*width+left+k%w])continue;
       if(Math.abs(data[i]-r)<=limit&&Math.abs(data[i+1]-g)<=limit&&
         Math.abs(data[i+2]-b)<=limit&&Math.abs(data[i+3]-a)<=limit)mask[k]=1;
     }
@@ -38,6 +39,14 @@ export function flood(canvas,x,y,tolerance=0,selection=null,color){
       above=mask[i-w]===1;below=mask[i+w]===1;
     }
   }
+  return {mask,w,h,left,top};
+}
+
+export function flood(canvas,x,y,tolerance=0,selection=null,color){
+  const {width,height}=canvas,out=surface(width,height);
+  const found=contiguousMask(canvas,x,y,tolerance,selection);
+  if(!found)return out;
+  const {mask,w,h,left,top}=found,dst=ctx(out),rows=rowsFor(w);
   const rgb=Number.parseInt(color.slice(1),16);
   for(let j=0;j<h;j+=rows){
     const part=dst.createImageData(w,Math.min(rows,h-j)),data=part.data;

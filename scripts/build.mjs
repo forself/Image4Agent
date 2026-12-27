@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 const repo=path.resolve('../Bricks4Agent');
 const kit=path.join(repo,'packages/javascript/browser/ui_components');
-const pin='4bedb0b9cd8443a9666b8565d7e87f34af1d1be8';
+const pin='94c0747a71fd6581c6784191b1cf6e8492003b56';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
 const read=p=>fs.readFileSync(p);
@@ -19,7 +19,9 @@ function write(file,bytes){
   if(process.argv.includes('--check'))assert.equal(hash(read(file)),files[file],file);
   else {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);}
 }
-assert.equal(git('rev-parse','HEAD'),pin);
+// Neighbouring projects can pin a different checkout. Compare every emitted
+// module and stylesheet against the exact upstream revision used by this build.
+assert.equal(git('rev-parse',pin+'^{commit}'),pin);
 assert.equal(git('status','--porcelain','--',kit,'LICENSE','licenses'),'');
 for(const file of fs.readdirSync('src')){
   const src=read('src/'+file).toString();
@@ -42,6 +44,9 @@ const output=await build({entryPoints:['src/main.js'],write:false,bundle:true,mi
 const sources=Object.keys(Object.values(output.metafile.outputs)[0].inputs).filter(p=>p.includes('ui_components/')).sort();
 for(const name of ['BasicButton','Icon','FileInput','Link','Slider','Checkbox','NumberInput','NativeDialog','Dropdown','TextInput','Progress','ColorPicker','TextArea','i18n/index'])
   assert(sources.some(p=>p.endsWith('/'+name+'.js')),name);
+const consumed=[...sources.map(s=>path.relative(repo,path.resolve(s))),...['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(s=>path.relative(repo,path.join(kit,s))),'LICENSE','licenses/Apache-2.0.txt'];
+assert.equal(git('ls-files','--',...consumed).split('\n').length,consumed.length);
+assert.equal(git('diff','--name-only',pin,'--',...consumed), '','Local Bricks4Agent files differ from the pinned revision');
 const client=output.outputFiles[0].contents;
 for(const pin of [gpu.integrity,...gpu.hashes])assert(Buffer.from(client).includes(pin),'Missing WebGPU integrity pin');
 assert(client.length<read(accelerator).length,'Accelerator must stay out of the startup bundle');

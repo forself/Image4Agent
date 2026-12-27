@@ -1,5 +1,5 @@
 {
-  "pin": "4bedb0b9cd8443a9666b8565d7e87f34af1d1be8",
+  "pin": "94c0747a71fd6581c6784191b1cf6e8492003b56",
   "version": "0.28.2",
   "sources": [
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/BasicButton/BasicButton.js",
@@ -47,7 +47,7 @@
     "../Bricks4Agent/packages/javascript/browser/ui_components/viz/index.js"
   ],
   "files": {
-    "assets/studio.js": "07d54e467aef457d24b256e7c26d6d47e433810c4d7e95f11e1b4b3f330d4d68",
+    "assets/studio.js": "87755b7ae3c32910d2d822d5463a626ee2afe787657d303f7812495e7a17b330",
     "vision/ocr-accelerator.js": "d78a208e3a3a7868e16132bffc591795cf3feb487c43aea4fb53a7b6c089dac7",
     "vendor/image-docs/sources.json": "92bd9bff7f60075a7e87d4350516b7f6705c311f680d568d65c97d732c91aa1d",
     "vendor/image-docs/index.js": "67bd3dc8b1e9db5fccda43d9c793262be6a77f493d6de54babe4f27dc292a0fb",
@@ -99,8 +99,8 @@
     "vendor/inpaint/inpaint.js": "824e34e5136309643ab6148d18a1a2d6b4708b37125c17c2a713dfec9f10f740",
     "vision/accelerator.js": "be2ee5c7badb6ede7e10b88845fe94bc1f93061b752cf8bfcea754252fd3a027",
     "vendor/model4agent/sources.json": "a3c33b1fb80a5029a44fa2e6b2f2647aefb0d5b4164e0f53f9b38afff128153f",
-    "assets/studio.css": "93cefec5804792f01d609707e4325dade72c009ec80c955ab733233da9bb86ca",
-    "index.html": "f6e8427a585b3b612e8df7b44b8268b2bb337bfbaf44087592898e4e3804afc5",
+    "assets/studio.css": "3843d97fccc79ea739ccb6db0063493212a971549eb7c99b168255f18c38b098",
+    "index.html": "53628c10d8674f0fbc76dbae508d9d631bcd2ce9db3617972f3a71bced4379d6",
     "licenses/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
     "licenses/BiRefNet-MIT.txt": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb",
     "licenses/Bricks4Agent-MIT.txt": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f",
@@ -118,6 +118,6 @@
     "licenses/licenses-LICENSE-jsonhpp.txt": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86",
     "licenses/licenses-LICENSE-shaderc.txt": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256",
     "licenses/ZIP-components.txt": "38fe4ca775e2eb2ec2c4f26bf61e9a7345dc29dbea7830f1fd9f370cb5a8dd72",
-    "NOTICE.txt": "18bef862fde88febcb1e50cc89df2416b7cd5765a064837590c0c96f60ece23c"
+    "NOTICE.txt": "15a2b02336698ab55da2fc230e37300ff510b1f5b408cad6121f8cd2d695d4ab"
   }
 }

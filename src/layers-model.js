@@ -1,10 +1,12 @@
 // Editable layer records. Geometry is in document pixels, with clockwise
 // rotation around the centre. Raster and mask pixels remain in local space.
+import {effectDefaults,effectValidators} from './effects.js';
+import {validatePath,drawPath} from './vector-path.js';
 import {decode} from './engine.js';
 import {tone} from './layers-pixels.js';
 
 export const shapes=['line','arrow','rect','ellipse'];
-export const types=['paint','image','text','polygon','adjustment',...shapes];
+export const types=['paint','image','text','polygon','path','adjustment',...shapes];
 export const blends=['source-over','multiply','screen','overlay','darken','lighten','color-dodge','color-burn',
   'hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity','lighter'];
 export const clip=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -35,6 +37,8 @@ const bool=v=>{check(typeof v==='boolean');return v};
 const hex=v=>{check(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v));return v};
 const family=v=>{check(!/[;{}()\\\r\n]/.test(string(v,120))&&v.trim());return v};
 const validators={
+  ...effectValidators,
+  brushKind:v=>one(v,['round','watercolor','oil','spray','chalk']),smoothing:v=>Math.round(number(v,0,100)),
   x:v=>number(v,-65536,65536),y:v=>number(v,-65536,65536),
   width:v=>number(v,1,65536),height:v=>number(v,1,65536),
   rotation:v=>number(v,-3600000,3600000),name:v=>string(v,512),
@@ -57,7 +61,7 @@ export function change(obj,props){
 }
 export function defaults(){
   const ink=surface(1,1);
-  return {color:ctx(ink).fillStyle,grid:false,gridSize:16,size:12,opacity:1,pressure:true,dashed:false,radius:0,fill:false,block:12,blur:6,tolerance:24,
+  return {brushKind:'round',smoothing:0,color:ctx(ink).fillStyle,grid:false,gridSize:16,size:12,opacity:1,pressure:true,dashed:false,radius:0,fill:false,block:12,blur:6,tolerance:24,
     text:'文字',fontFamily:'sans-serif',fontSize:36,bold:false,italic:false,align:'left'};
 }
 const familyName=f=>['sans-serif','serif','monospace','system-ui','cursive','fantasy'].includes(f)?f:
@@ -78,13 +82,14 @@ export function textSize(l){
 export function record(id,type,props,options,bitmap=null){
   one(type,types);
   const {color,size,dashed,radius,fill,text,fontFamily,fontSize,bold,italic,align}=options;
-  const layer=change({id,type,bitmap,mask:null,group:null,
+  const layer=change({...effectDefaults(color),id,type,bitmap,mask:null,group:null,
     x:0,y:0,width:bitmap?.width||1,height:bitmap?.height||1,rotation:0,
     opacity:1,blend:'source-over',visible:true,locked:false,name:'',
     brightness:100,contrast:100,saturation:100,hue:0,flipX:false,flipY:false,
     ...(type==='text'?{color,text,fontFamily,fontSize,bold,italic,align}:{}),
-    ...(shapes.includes(type)||type==='polygon'?{color,size,dashed,radius,fill}:{})
+    ...(shapes.includes(type)||type==='polygon'||type==='path'?{color,size,dashed,radius,fill}:{})
   },props);
+  if(type==='path')Object.assign(layer,validatePath(props));
   if(type==='polygon'){
     check(Array.isArray(props.points)&&props.points.length>=3&&props.points.length<=4096,'請先點選至少三個頂點。');
     layer.points=props.points.map(p=>{
@@ -100,6 +105,7 @@ export function record(id,type,props,options,bitmap=null){
 }
 export function revise(layer,props){
   const l=change(layer,props);
+  if(layer.type==='path'&&(props.nodes||'stops' in props||'evenOdd' in props))Object.assign(l,validatePath({...layer,...props}));
   // A font or content edit retains the current visual scale. An explicit
   // bounding box (e.g. from OCR) always wins over automatic text sizing.
   if(layer.type==='text'&&['text','fontFamily','fontSize','bold','italic'].some(k=>l[k]!==layer[k])){
@@ -135,6 +141,7 @@ export function bounds(layers){
 }
 
 function vector(g,l){
+  if(l.type==='path')return drawPath(g,l);
   const w=l.width,h=l.height;
   g.fillStyle=g.strokeStyle=l.color;
   if(l.type==='text'){

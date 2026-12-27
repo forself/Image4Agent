@@ -4,6 +4,23 @@
 
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
+## 全螢幕繪圖工作區
+
+點首頁「新增繪圖」或開啟[獨立繪圖入口](https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/#draw)，立即開始一張 1200 × 800 透明畫布。解壓後可直接開啟 index.html，或在本機檔案網址末尾加上 #draw。要變更空白尺寸，請先到「專案」設定寬高並按「建立空白畫布」。新繪圖按「加入清單」會保留現有圖片。要編輯清單中的圖片，選擇「繪圖與圖層」，完成後按「套用圖片」。
+
+- **工具與視角**　電腦左側可切換常用工具，右側設定屬性及圖層。手機的常用工具在下方，其他項目在「繪圖」頁，面板可收合。單指繪製，雙指平移、縮放、旋轉檢視。滑鼠滾輪縮放，中鍵拖曳或選擇「平移」。按「符合畫面」回正。視角不會改變匯出結果。
+- **筆刷**　選圓頭、水彩、油畫、噴槍或粉筆，調整筆觸平滑、大小、透明度及感壓。筆壓取決於裝置和瀏覽器。手寫筆進入時暫停手指繪製，亦可勾選「僅用手寫筆繪圖」防誤觸，此時仍可用雙指操作視角。
+- **向量繪圖**　用鋼筆點選節點，拖曳拉出貝茲曲線。按起點閉合，或按「完成路徑」。節點工具可移動錨點與控制柄、點線段插入節點、刪除節點及切換尖角或平滑。
+- **SVG**　在「繪圖」頁的「路徑與節點」區匯入或匯出。支援基本圖形、線段、路徑、文字、群組變換及內嵌 PNG。匯入會放在目前畫布中央，大圖等比縮小。上限 64 MiB、256 層，每條路徑最多 4096 個節點。拒絕腳本、外部引用與不支援的進階定義。匯出保留可表達的向量物件，點陣、遮罩、剪裁和相依特效可轉為內嵌 PNG。請另存 .i4a 保留所有可編輯圖層。
+- **選區**　矩形框選、自由套索或魔術棒選取連續色塊，再套用羽化、反向或取消選取。可限制筆刷、橡皮擦和填色範圍。魔術棒使用填色容差，OCR 使用外接矩形。
+- **圖層效果**　在「圖層」新增漸層或展開「圖層效果」，調整線性或放射狀漸層、外框、投影與不透明度。上層勾「剪裁至下方圖層」後，僅在下層的可見範圍顯示。調整圖層用於調色。
+
+以上功能均在瀏覽器內執行，無需模型、雲端連線或另裝軟體。大畫布、多個遮罩與效果會增加記憶體用量，建議定期另存專案。
+
+### Drawing workspace
+
+Use **新增繪圖** or open index.html#draw to start on a transparent canvas. Drawing adds a separate item to the queue. The desktop workspace has a left tool rail and a collapsible inspector. Touch users can pinch, pan and rotate the view with two fingers. Pressure and palm rejection depend on browser and stylus support. Choose from five brush tips, stabilize strokes, edit cubic Bézier nodes, feather a lasso or wand selection, or apply clipping, gradients, outlines and shadows. SVG import supports a safe subset. Export embeds raster images for masks and effects. Save .i4a for editable projects. No online resources or AI packs are required for drawing.
+
 ## 圖層編輯器
 
 匯入圖片後開啟圖層編輯器，桌機用滑鼠或手寫筆，手機可在畫布上直接操作。套用後可沿用原有批次處理與匯出工具。如需下次接續編輯，請先下載專案。
@@ -90,13 +107,13 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 
 不會自動上傳圖片、追蹤操作或使用遠端字型。只有主動啟用專案自動儲存時才會將草稿寫入此瀏覽器。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
 
-原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.8.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
+原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/94c0747a71fd6581c6784191b1cf6e8492003b56/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.8.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
 
 ## 開發與驗證
 
 下列步驟只用於從原始碼重建或執行自動測試。離線 ZIP 已包含建置完成的網頁。
 
-- 原始碼目錄與 Bricks4Agent 並列，固定提交 `4bedb0b9cd8443a9666b8565d7e87f34af1d1be8`。請使用 Node.js 22 以上及本機 Chrome、Edge。
+- 原始碼目錄與 Bricks4Agent 並列，固定提交 `94c0747a71fd6581c6784191b1cf6e8492003b56`。請使用 Node.js 22 以上及本機 Chrome、Edge。
 - `npm ci` 安裝開發工具，`npm run build` 從元件庫公開入口產生瀏覽器程式與主題。首頁啟動只需讀取 HTML、一份 JS 及一份 CSS。加速引擎獨立封裝，按需載入。
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
@@ -107,6 +124,7 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 - `npm run test:resources` 會在本機測試七個模型的斷線重試與 CPU 回退，須在相鄰 Model4Agent 保留七份模型 ZIP，且測試機須支援硬體 WebGPU。
 - `npm run test:modes` 使用 U²-NetP 實測預設自動、僅 CPU 和優先 WebGPU 三種模式、卸載與預覽失效。可加 `-- --cpu-device` 在停用 GPU 的瀏覽器中核對 CPU 重試結果，或加 `-- --require-gpu` 確認支援的測試機實際使用 WebGPU。支援 `--sri-local`、`--url` 與 `--root`。
 - `npm run test:objects` 使用兩個物件模型 ZIP，在 1366、768、390 像素寬的視窗測試推論、模型切換、透明 PNG 匯出與還原。可在 `--` 後加 `--photo <本機測試圖>`（最長邊至多 1120 像素，主體和背景須清楚），以及 `--root <離線解壓目錄>`、`--sri-local` 或 `--url <正式站 HTTPS 網址>` 其中一項。平板及手機採瀏覽器觸控模擬。
+- 繪圖核心檢查使用 `node tests/brush.mjs`、`node tests/vector.mjs`、`node tests/effects.mjs`。介面矩陣使用 `tests/drawing-ui.mjs`、`tests/brush-ui.mjs`、`tests/vector-ui.mjs`、`tests/effects-ui.mjs`，可指定 `--root` 為解壓目錄，或 `--url` 指向 HTTPS 正式站。行動裝置測試使用瀏覽器模擬觸控與手寫筆事件。
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English

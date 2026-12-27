@@ -1,4 +1,4 @@
-Image4Agent 0.6.0
+Image4Agent 0.7.0
 元件與授權 / Components and licenses
 
 本版新增的圖層編輯器、合成資料訓練的 Model4Agent Inpaint 與整合程式採 MIT。讀取模型封裝使用 JSZip 3.10.1，選用 MIT 授權，第三方相依套件原文見 licenses/ZIP-components.txt。文字辨識與翻譯引擎各依其原授權散布，請保留下列雙語通知、著作權及授權全文。Bergamot 的 MPL 2.0 涵蓋部分及修改的對應原始碼取得方式詳見 vendor/image-docs/NOTICES.zh-TW.md 及翻譯模型包。
@@ -23,7 +23,7 @@ Original Image4Agent code and its procedural landscape sample use the MIT licens
 
 介面元件與主題經由 Bricks4Agent 公開入口打包，採 MIT 授權。未包含地圖、圖磚、Leaflet 或 html2canvas。
 UI components and theme from Bricks4Agent are bundled via its public entry under MIT. Maps, tiles, Leaflet and html2canvas are excluded.
-https://github.com/forself/Bricks4Agent/tree/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8
+https://github.com/forself/Bricks4Agent/tree/94c0747a71fd6581c6784191b1cf6e8492003b56
 
 圖示使用 Google Material Design Icons，採 Apache License 2.0。Bricks4Agent 改以 Canvas Path2D 繪製部分圖示，色票亦參考 Material Design。裁切與旋轉圖示為 Image4Agent 原創。
 Bricks4Agent adapts selected Google Material Design Icons for Canvas Path2D rendering and references the Material Design palette, under Apache License 2.0. The crop and rotation icons are original.

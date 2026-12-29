@@ -72,11 +72,15 @@ export function mobileWorkspace({launch,one,bulk,refresh,sizing}){
       drawer.append(settings);
       tools.insertBefore($('visionTools'),$('adjustGroup'));
       $('adjustGroup').append($('adjustTools'));
+      // Keep keyboard traversal in the same order as the visible actions.
+      $('downloads').append(bulk.element);
       dock.append($('downloads'),$('status'));
     }else{
       document.querySelector('.workgrid').append(settings);
       settings.insertBefore($('adjustTools'),settings.querySelector('.result'));
-      settings.append($('downloads'),$('status'));
+      $('downloads').prepend(bulk.element);
+      settings.append($('downloads'));
+      $('credits').after($('status'));
       $('work').insertBefore($('visionTools'),$('quickTools'));
     }
   }
@@ -93,7 +97,7 @@ export function mobileWorkspace({launch,one,bulk,refresh,sizing}){
     for(const item of shortcuts)item.setDisabled(!enabled);
     if(compact.matches){
       caption(bulk,t('archive'),all);
-      caption(one,many?t('single'):t('saveFormat',{format:ext}),many?single:t('saveFormat',{format:ext}));
+      caption(one,many?t('single'):t('saveFormat',{format:ext}),many?t('saveSingle'):t('saveFormat',{format:ext}));
     }else{
       caption(bulk,all);caption(one,single);
     }

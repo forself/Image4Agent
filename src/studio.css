@@ -18,29 +18,34 @@
   --gutter:clamp(16px,calc(10vw - 64px),96px);
   --gap:clamp(16px,2.5vw,24px);
   --nav-height:72px;
+  --control-height:44px;
+  --footer-height:calc(var(--control-height) + var(--cl-space-sm) + var(--cl-space-xl));
+  --work-height:min(1000px,calc(100svh - var(--nav-height) - 1px - 2 * var(--inset) - var(--footer-height)));
   --inset:clamp(16px,1.7vw,24px);
   --line:1px solid var(--cl-border);
   --ground:color-mix(in srgb,var(--cl-blue-grey-50) 48%,var(--cl-paper));
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font:var(--cl-font-size-lg)/1.5 var(--cl-font-family);background:var(--ground);color:var(--cl-text);font-variant-numeric:tabular-nums}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;margin:0;font:var(--cl-font-size-lg)/1.5 var(--cl-font-family);background:var(--ground);color:var(--cl-text);font-variant-numeric:tabular-nums}
 h1,h2,h3,p{margin:0}
 h1{font-size:var(--cl-font-size-3xl);font-weight:700;letter-spacing:-.04em}
 h2{font-size:var(--cl-font-size-2xl);letter-spacing:-.02em}
 h3{font-size:var(--cl-font-size-lg);font-weight:650}
 button,[type=range],.checkbox{touch-action:manipulation}
 :focus-visible,.checkbox:has(input:focus-visible){outline:3px solid var(--cl-primary);outline-offset:3px}
+#studio{display:flex;flex-direction:column;flex:1;min-width:0}
 #studio:focus-visible{outline:2px solid var(--cl-primary);outline-offset:-2px}
-#skip a{position:fixed;top:-100px;z-index:5;background:var(--cl-paper);padding:var(--cl-space-xl)}
-#skip a:focus{top:4px;left:6px}
+#skip a{position:fixed;top:calc(env(safe-area-inset-top) + var(--cl-space-lg));left:max(var(--gutter),env(safe-area-inset-left));transform:translateY(calc(-100% - env(safe-area-inset-top) - var(--cl-space-xl) - var(--cl-space-lg)));z-index:5;
+  min-height:var(--control-height);background:var(--cl-paper);padding:var(--cl-space-xl);border-radius:var(--cl-radius-md);font-weight:600}
+#skip a:focus{transform:none;box-shadow:var(--cl-shadow-md)}
 .wrap{width:min(1440px,100% - 2 * var(--gutter));margin-inline:auto}
-.bar,.tools,.brand,.end,.metrics,#privacy,#before,.editbar,.screenbar{display:flex;align-items:center}
+.bar,.tools,.brand,.end,.metrics,#privacy,#before,.editbar{display:flex;align-items:center}
 .bar{justify-content:space-between;gap:var(--cl-space-lg)}
 .tools,.end{gap:var(--cl-space-md)}
 .brand h1{display:flex;align-items:center;gap:10px;white-space:nowrap}
 #mark{width:35px;height:35px}
-.brand span{border-left:var(--line);padding-left:18px;margin-left:9px;font-weight:600;color:var(--cl-text-secondary)}
+.brand span{border-left:var(--line);padding-left:var(--cl-space-xl);margin-left:var(--cl-space-xs);font-size:var(--cl-font-size-lg);font-weight:600;letter-spacing:normal;color:var(--cl-text-secondary)}
 header{background:var(--cl-paper);border-bottom:var(--line)}
 header>.bar{height:var(--nav-height)}
 header .tools{gap:24px}
@@ -55,7 +60,9 @@ header .tools{gap:24px}
 #guideBtn,#pickFiles{gap:8px}
 #pickFiles{padding-inline:20px;min-width:132px}
 .basic-btn--primary .basic-btn__icon{color:var(--cl-paper)}
-.workspace{padding-block:var(--inset)}
+.workspace,.workspace-content{display:flex;flex-direction:column;flex:1}
+.workspace{padding-top:var(--inset)}
+.workgrid{margin-bottom:var(--inset)}
 /* Eight tracks for the image, four for output settings on the same 12-column grid. */
 .workgrid{display:grid;grid-template-columns:minmax(0,1fr) max(292px,calc((100% - 2 * var(--gap)) / 3));align-items:start;gap:var(--gap)}
 #studio :is(#newDrawing,#visionTools .basic-btn--css,#adjustTools .basic-btn--css:not([data-active=true])){background:transparent;color:var(--cl-primary-dark);border:var(--line)}
@@ -75,27 +82,30 @@ header .tools{gap:24px}
 @media(min-width:901px){
   /* Keep the queue on screen while allowing tall toolbars and a minimum preview. */
   #work{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(360px,1fr) auto auto auto;
-    min-height:min(1000px,calc(100svh - var(--nav-height) - 1px - 2 * var(--inset)))}
+    min-height:var(--work-height)}
 }
 .editbar{margin-bottom:16px;min-height:44px}
 #import{gap:16px}
-#import>span,.hint,.caption,#status,footer{font-size:var(--cl-font-size-md);color:var(--cl-text-secondary)}
+#import>span,.hint,.fileInfo,#status,footer{font-size:var(--cl-font-size-md);color:var(--cl-text-secondary)}
 #edit .basic-btn--css{padding-inline:10px}
 #edit{gap:3px}
 #board{
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:54px minmax(0,1fr) 42px;
-  border:var(--line);border-radius:var(--cl-radius-xl);overflow:hidden;
-  background:var(--cl-paper);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:60px minmax(0,1fr);
+  border-top:var(--line);min-width:0;
 }
 #stage{
+  padding:var(--cl-space-xl) 4%;border:var(--line);border-radius:var(--cl-radius-xl);overflow:hidden;
   background-color:color-mix(in srgb,var(--cl-blue-grey-50) 91%,var(--cl-paper));
   background-image:radial-gradient(color-mix(in srgb,var(--cl-blue-grey-300) 40%,transparent) .8px,transparent .9px);
   background-size:14px 14px;
 }
-.screenbar,.caption{padding-inline:var(--cl-space-xl);color:var(--cl-blue-grey-700)}
+.screenbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--cl-space-xl)}
+.fileInfo{display:flex;align-items:center;gap:var(--cl-space-xl);min-width:0;padding-inline-start:var(--cl-space-xl);border-inline-start:var(--line)}
+#source{font-weight:600;color:var(--cl-text)}
+#dimensions{font-variant-numeric:tabular-nums}
+#studio #view .basic-btn--css:focus-visible{outline-offset:-3px}
 #kind{letter-spacing:.04em;font-size:var(--cl-font-size-md);font-weight:600;color:var(--cl-blue-grey-700)}
 #stage,.cropstage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-#stage{padding:6px 4% 4px}
 #preview,#selection{
   display:block;max-width:100%;max-height:100%;object-fit:contain;
   box-shadow:var(--cl-shadow-md);
@@ -166,10 +176,15 @@ header .tools{gap:24px}
 /* The secondary action has a light surface. Keep the white download
    glyph on the primary ZIP button and label the single download in text. */
 #downloads.many #saveOne .basic-btn__icon{display:none!important}
-#status{margin-top:-14px;overflow-wrap:anywhere}
+#status{overflow-wrap:anywhere}
 #status:empty{display:none}
-footer{padding-block:var(--cl-space-lg);border-top:var(--line)}
-#credits{min-height:44px}#credits a{display:inline-flex;align-items:center;min-height:44px;color:var(--cl-text-secondary)}
+/* Keep download feedback in a stable row, outside the settings stack. */
+.workspace-content>footer{margin-top:auto;padding-block:var(--cl-space-sm) var(--cl-space-xl);min-height:var(--footer-height);gap:var(--gap)}
+footer #status{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:end;color:var(--cl-primary-dark)}
+@media(min-width:901px) and (min-height:780px){
+  .workgrid>#settings{min-height:max(648px,var(--work-height))}
+}
+#credits{min-height:var(--control-height);flex:none}#credits a{display:inline-flex;align-items:center;min-height:44px;color:var(--cl-text-secondary)}
 #drag{position:fixed;inset:12px;display:grid;place-items:center;pointer-events:none;background:var(--cl-bg-surface-overlay);color:var(--cl-primary);border:2px dashed var(--cl-primary);border-radius:var(--cl-radius-xl);z-index:20;font-size:var(--cl-font-size-3xl)}
 .cl-native-dialog{width:min(92vw,480px);max-width:100%;max-height:95dvh;padding:24px;border:none;border-radius:var(--cl-radius-xl);box-shadow:var(--cl-shadow-xl);color:var(--cl-text);overscroll-behavior:contain}
 .cl-native-dialog::backdrop{background:var(--cl-bg-overlay)}
@@ -197,7 +212,7 @@ footer{padding-block:var(--cl-space-lg);border-top:var(--line)}
   :root{--gutter:clamp(16px,4vw,32px)}
   .workgrid{display:flex;flex-direction:column;align-items:stretch}
   #settings{border-top:var(--line);padding-top:var(--inset);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px 26px;min-height:0}
-  #settings>.bar:first-child,#status{grid-column:1/-1}
+  #settings>.bar:first-child{grid-column:1/-1}
   #settings>.field:nth-child(2){grid-column:1;grid-row:2}
   #quality{grid-column:1;grid-row:3}
   #settings>.field:nth-child(4){grid-column:2;grid-row:2/4}
@@ -206,7 +221,6 @@ footer{padding-block:var(--cl-space-lg);border-top:var(--line)}
   #board{height:clamp(340px,51vw,455px)}
   #import>span{display:inline}
   #settings>.bar:first-child{min-height:44px;border-bottom:0;padding-bottom:0}
-  #board{grid-template-rows:60px minmax(0,1fr) 36px}
   #queueHead{margin:8px 0 0}
   #queue{min-height:76px}
   #qualityRange,#range{height:44px}
@@ -216,7 +230,8 @@ footer{padding-block:var(--cl-space-lg);border-top:var(--line)}
   h1{font-size:calc(var(--cl-font-size-2xl) + 3px)}
   #mark{width:30px;height:30px}
   .brand h1{gap:7px}
-  .brand span,#import>span{display:none}
+  .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;border:0}
+  #import>span{display:none}
   header .tools{gap:7px}
   #guideBtn{padding:4px;min-width:44px;border-color:transparent}
   #guideBtn .basic-btn__label{display:none}
@@ -226,9 +241,6 @@ footer{padding-block:var(--cl-space-lg);border-top:var(--line)}
   #edit{gap:0}
   #edit .basic-btn--css,#pickFiles{padding-inline:7px;gap:4px}
   #pickFiles{min-width:0;padding-inline:12px}
-  #board{height:clamp(265px,77vw,396px)}
-  #stage{padding:4px 12px 0}
-  .caption,.screenbar{padding-inline:12px}
   #view .basic-btn--css{padding-inline:9px}
   #batch .basic-btn{font-size:var(--cl-font-size-sm);padding-inline:5px}
   #total{font-size:var(--cl-font-size-xl)}

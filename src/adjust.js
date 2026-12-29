@@ -4,7 +4,7 @@ import {decode} from './engine.js';
 import {fileName} from './archive.js';
 
 Locale.register('zh-TW','adjust',{
-  visual:'調色與浮水印',output:'設定容量、命名與 EXIF',title:'進階設定',all:'套用至清單中的所有圖片',
+  visual:'調色與浮水印',output:'設定容量、檔名與 EXIF',title:'進階設定',all:'套用至清單中的所有圖片',
   tone:'調色',mark:'浮水印',size:'容量',rename:'命名',meta:'EXIF',cancel:'取消',apply:'套用',reset:'重設本頁',
   horizontal:'水平翻轉',vertical:'垂直翻轉',brightness:'亮度',contrast:'對比',saturation:'飽和度',
   temperature:'色溫（冷 ↔ 暖）',exposure:'曝光',

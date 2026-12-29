@@ -1,4 +1,4 @@
-Image4Agent 0.7.2
+Image4Agent 0.7.3
 元件與授權 / Components and licenses
 
 本版新增的圖層編輯器、合成資料訓練的 Model4Agent Inpaint 與整合程式採 MIT。讀取模型封裝使用 JSZip 3.10.1，選用 MIT 授權，第三方相依套件原文見 licenses/ZIP-components.txt。文字辨識與翻譯引擎各依其原授權散布，請保留下列雙語通知、著作權及授權全文。Bergamot 的 MPL 2.0 涵蓋部分及修改的對應原始碼取得方式詳見 vendor/image-docs/NOTICES.zh-TW.md 及翻譯模型包。

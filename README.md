@@ -4,6 +4,12 @@
 
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
+## 鍵盤與預覽
+
+- 先按 Tab，再按 Enter 直接前往主要內容。下一次 Tab 會選取「加入圖片」。跳轉保留網址中的 `#private`，敏感模式下繼續停用草稿自動儲存。
+- 在預覽上方核對檔名與像素尺寸。切換原圖與輸出預覽時，尺寸跟著目前畫面更新。
+- 使用鍵盤操作手機版底列時，會依畫面順序先選到單張下載，再選到全部 ZIP。下載後在底列上方確認檔名。桌機版會在工作區底部的授權連結旁顯示檔名。
+
 ## 手機與平板
 
 - 由預覽下方直接繪圖、辨識文字、調色或去背。「工具」依繪圖與文字、修補與增強、調整與批次處理分組。
@@ -150,6 +156,8 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English
+
+Press Tab, Enter, then Tab to skip the header and focus Add images. The skip link preserves the private-mode URL fragment. The preview toolbar shows the active file and the pixel dimensions for the original or output view.
 
 On narrow screens the bottom bar keeps download, tools and settings in reach. Select a single image or the full ZIP for a batch. Tap a panel's button again or press Escape to collapse it without losing changes. Drawing, OCR, color and cutout shortcuts sit below the preview. Link previews use the bundled landscape illustration, never a user's image.
 

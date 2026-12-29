@@ -27,7 +27,9 @@ const pkg=JSON.parse(text('package.json'));
 assert.equal(pkg.license,'MIT');
 assert.equal(JSON.parse(text('package-lock.json')).packages[''].version,pkg.version);
 assert(notice.startsWith('Image4Agent '+pkg.version+'\n'));
-assert(text('index.html').includes('Image4Agent · '+pkg.version+'<'));
+// The Bricks link renders the version and the local notice as one focus stop.
+assert(text('index.html').includes('<div id="credits" data-version="'+pkg.version+'"></div>'));
+assert(text('assets/studio.js').includes('./NOTICE.txt'));
 assert(text('README.md').includes('Bricks4Agent/blob/'+lock.pin+'/LICENSE'));
 assert.deepEqual(fs.readdirSync('licenses').sort(),[...origins.slice(1).map(row=>row[0].slice('licenses/'.length)),...runtimeNotices,'ZIP-components.txt'].sort());
 for(const name of runtimeNotices){

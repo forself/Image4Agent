@@ -20,7 +20,7 @@ let items=[],active=null,source=null,result=null,view='output',revision=0,timer,
 let busy=false,aborted=false;
 const put=(key,value)=>{$(key).textContent=value;};
 const visible=(key,show)=>{$(key).hidden=!show;};
-const status=text=>put('status',text);
+const status=text=>{put('status',text);$('status').title=text;};
 const bytes=n=>n>1048575?(n/1048576).toFixed(2)+' MiB':n>1023?(n/1024).toFixed(1)+' KiB':n+' B';
 const dims=o=>o.width+' × '+o.height+' px';
 const settings=item=>({...options,crop:item.crop,rotation:item.rotation,adjust:adjust.settings(),applyAdjust,encodeTarget});
@@ -117,7 +117,7 @@ const newDrawing=()=>launch('paint',true);
 button('drawingEntry','newDrawing','新增繪圖',newDrawing,null,'secondary');
 const tools=[
   button('creative','openEditor','繪圖與圖層',()=>launch('paint'),null,'secondary'),
-  button('creative','openOCR','辨識文字 OCR',()=>launch('ocr'),null,'secondary'),
+  button('creative','openOCR','辨識文字（OCR）',()=>launch('ocr'),null,'secondary'),
   button('retouch','openRepair','移除物件',()=>launch('repair'),null,'secondary'),
   button('retouch','openCutout',t('cutout'),()=>launch('object')),
   button('retouch','openEnhance',t('enhance'),()=>launch('enhance'))

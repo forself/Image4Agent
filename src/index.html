@@ -35,22 +35,29 @@
   <div id="skip"></div>
   <header class="nav">
     <div class="wrap bar">
-      <div class="brand nav__logo"><h1><canvas width="72" height="72" id="mark" aria-hidden="true"></canvas>Image4Agent</h1><span data-t="studio"></span></div>
+      <div class="brand nav__logo"><h1><canvas width="72" height="72" id="mark" aria-hidden="true"></canvas>Image4Agent <span data-t="studio">圖片工具箱</span></h1></div>
       <div class="tools"><span id="privacy" data-t="private"></span><div id="help"></div></div>
     </div>
   </header>
   <main id="studio" tabindex="-1">
     <section class="workspace app-frame" aria-label="圖片編輯與輸出">
-    <div class="wrap workgrid">
+    <div class="wrap workspace-content">
+    <div class="workgrid">
     <div id="work">
       <div class="bar editbar">
         <div class="tools" id="import"><div id="open"></div><div id="drawingEntry"></div><span data-t="drop"></span></div>
         <div class="tools" id="edit"></div>
       </div>
       <section id="board" aria-label="畫布">
-        <div class="bar screenbar"><span id="kind"></span><div id="view" class="seg" role="group" aria-label="比較預覽"></div></div>
-        <div id="stage"><canvas id="preview" width="1440" height="900" role="img"></canvas></div>
-        <div class="bar caption"><span id="source"></span><span id="dimensions"></span></div>
+        <div class="screenbar">
+          <span id="kind"></span>
+          <div class="fileInfo" role="group" aria-label="目前圖片">
+            <span id="source" dir="auto"></span>
+            <span id="dimensions" aria-live="polite" aria-atomic="true"></span>
+          </div>
+          <div id="view" class="seg" role="group" aria-label="比較預覽"></div>
+        </div>
+        <div id="stage"><canvas id="preview" width="1440" height="900" role="img" aria-describedby="dimensions"></canvas></div>
       </section>
       <div id="visionTools" role="group" aria-label="圖片編輯工具">
         <div id="creative"><h3>繪圖與文字</h3></div>
@@ -60,7 +67,7 @@
       <div id="queueHead" class="bar">
         <h2 id="total"></h2><div id="layoutTools"></div><div class="tools" id="batch"></div>
       </div>
-      <div id="queue" role="group" aria-label="圖片清單"></div>
+      <div id="queue" role="group" aria-labelledby="total"></div>
     </div>
     <aside id="settings" aria-labelledby="options">
       <div class="bar"><h2 id="options" data-t="settings"></h2><div id="reset"></div><div id="settingsDismiss"></div></div>
@@ -92,19 +99,22 @@
         <p id="problem" role="alert" hidden></p>
       </div>
       <div id="downloads"></div>
-      <div id="status" role="status" aria-live="polite"></div>
     </aside>
     </div>
-    <div id="drag" hidden data-t="release"></div>
-    </section>
     <div id="dockHome">
       <div id="mobileDock" role="group" aria-label="工具、輸出設定與下載">
         <div id="dockSwitches"></div>
         <span id="dockError" role="alert"></span>
       </div>
     </div>
+    <footer class="bar">
+      <div id="credits" data-version="{{VERSION}}"></div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </footer>
+    </div>
+    </section>
+    <div id="drag" hidden data-t="release"></div>
   </main>
-  <footer class="closing"><div class="wrap bar"><span>Image4Agent · {{VERSION}}</span><div id="credits"></div></div></footer>
   <div id="dialogs" hidden>
     <div id="drawer">
       <section id="toolSheet" aria-labelledby="toolTitle" hidden>
@@ -128,7 +138,7 @@
      </div>
      <div id="edBottom"><div id="edStatus" role="status"></div><div id="edProgress" hidden></div></div>
     </section>
-    <div id="guide"><p>手機與窄螢幕可從底列開啟「工具」與「設定」，再點一次即可收合。選好格式後可直接下載，多張時可選單張或全部 ZIP。</p><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「辨識文字 OCR」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
+    <div id="guide"><p>手機與窄螢幕可從底列開啟「工具」與「設定」，再點一次即可收合。選好格式後可直接下載，多張時可選單張或全部 ZIP。</p><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「辨識文字（OCR）」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
       <h2 data-t="guide"></h2>
       <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol>
       <p data-t="limits"></p><p data-t="safety"></p>

@@ -53,8 +53,15 @@ export function dialog(content,title,onClose,onCancel) {
 }
 export function init() {
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
-  mount(new Link({text:t('skip'),href:'#studio'}),'skip');
-  mount(new Link({text:t('notices'),href:'./NOTICE.txt'}),'credits');
+  // The fragment may carry #private. A normal anchor jump would discard it.
+  mount(new Link({text:t('skip'),href:'#studio',onClick:event=>{
+    event.preventDefault();
+    const workspace=$('studio');
+    workspace.focus({preventScroll:true});
+    workspace.scrollIntoView({block:'start'});
+  }}),'skip');
+  const build='Image4Agent · '+$('credits').dataset.version;
+  mount(new Link({text:build+' · '+t('notices'),href:'./NOTICE.txt'}),'credits');
   icon('privacy','lock',16);
   icon('before','arrow-forward',18);
   Icon.register('trim','M5 2h2v15h15v2H5zM2 5h2v2H2zM9 5h10v10h-2V7H9zM17 20h2v2h-2z');

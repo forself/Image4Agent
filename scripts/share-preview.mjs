@@ -32,6 +32,8 @@ try{
       display:'flex',position:'fixed',inset:'0',overflow:'hidden',zIndex:'100',
       color:'var(--cl-text)',background:'var(--cl-paper)'
     });
+    // The card already displays the category in its own headline.
+    brand.querySelector('[data-t="studio"]').remove();
     style(brand,{display:'flex',alignItems:'center',gap:'15px',fontSize:'48px',lineHeight:'1.1'});
     style(logo,{width:'58px',height:'58px'});
     const copy=style(document.createElement('section'),{

@@ -1,6 +1,6 @@
 {
   "name": "image4agent",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Offline batch image conversion, compression, crop, resize and rotation for the browser",
@@ -12,6 +12,7 @@
     "vendor:vision": "node scripts/vendor-vision.mjs --refresh",
     "test:tools": "node tests/adjust.mjs && node tests/layout.mjs && node tests/vision.mjs",
     "test:resources": "node tests/vision-resources.mjs --root dist/web --all",
+    "test:viewport": "node tests/viewport.mjs --parallel && node tests/viewport.mjs --serve --root dist/web --channel msedge --parallel",
     "test:workspace": "node tests/workspace-ui.mjs --parallel && node tests/workspace-ui.mjs --serve --root dist/web --channel msedge --parallel",
     "test:layout": "node tests/startup-layout.mjs && node tests/startup-layout.mjs --channel msedge",
     "test:mobile": "node tests/mobile-ui.mjs && node tests/mobile-ui.mjs --serve --root dist/web --channel msedge",

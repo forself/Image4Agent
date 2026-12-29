@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 const repo=path.resolve('../Bricks4Agent');
 const kit=path.join(repo,'packages/javascript/browser/ui_components');
-const pin='94c0747a71fd6581c6784191b1cf6e8492003b56';
+const pin='2bef9ef7704204e2c35806ceb61dc7a335a6a668';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
 const read=p=>fs.readFileSync(p);
@@ -26,7 +26,12 @@ assert.equal(git('rev-parse',pin+'^{commit}'),pin);
 assert.equal(git('status','--porcelain','--',kit,'LICENSE','licenses'),'');
 for(const file of fs.readdirSync('src')){
   const src=read('src/'+file).toString();
-  assert(!/<svg|<style|\.innerHTML|eval\(|\sstyle=|\son\w+=["']|javascript:|\bfetch\(|XMLHttpRequest|localStorage/i.test(src),file);
+  assert(!/<svg|<style|\.innerHTML|eval\(|\sstyle=|\son\w+=["']|javascript:|\bfetch\(|XMLHttpRequest/i.test(src),file);
+  // Only a bounded numeric splitter width may cross sessions. Keep the
+  // existing ban on any other synchronous storage access in app sources.
+  const audited=file==='panel.js'?src.replace(/localStorage\.(?:getItem\(key\)|removeItem\(key\)|setItem\(key,String\(value\)\))/g,''):src;
+  assert(!/localStorage/i.test(audited),file);
+  if(file==='panel.js')assert(src.includes("const key='Image4Agent.panelWidth';")&&src.includes('if(sensitive())return;'));
   if(file!=='project.js')assert(!/indexedDB/i.test(src),file);
   if(file.endsWith('.css'))assert(!/[:\s,(]#[\da-f]{3,8}\b(?!\s*[{,])|rgba?\(/i.test(src),'Use theme tokens');
   if(file.endsWith('.js'))assert(!/createElement\(['"](input|select|button|dialog|textarea)['"]\)/i.test(src),file);
@@ -47,9 +52,9 @@ const output=await build({...config,entryPoints:['src/main.js'],
     });
   }}]});
 const sources=Object.keys(Object.values(output.metafile.outputs)[0].inputs).filter(p=>p.includes('ui_components/')).sort();
-for(const name of ['BasicButton','Icon','FileInput','Link','Slider','Checkbox','NumberInput','NativeDialog','Dropdown','TextInput','Progress','ColorPicker','TextArea','i18n/index'])
+for(const name of ['ImageViewport','Splitter','BasicButton','Icon','FileInput','Link','Slider','Checkbox','NumberInput','NativeDialog','Dropdown','TextInput','Progress','ColorPicker','TextArea','i18n/index'])
   assert(sources.some(p=>p.endsWith('/'+name+'.js')),name);
-const consumed=[...sources.map(s=>path.relative(repo,path.resolve(s))),...['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(s=>path.relative(repo,path.join(kit,s))),'LICENSE','licenses/Apache-2.0.txt'];
+const consumed=[...sources.map(s=>path.relative(repo,path.resolve(s))),...['palette.css','theme.css','common/BasicButton/BasicButton.theme.css','common/ImageViewport/ImageViewport.css','common/Splitter/Splitter.css'].map(s=>path.relative(repo,path.join(kit,s))),'LICENSE','licenses/Apache-2.0.txt'];
 assert.equal(git('ls-files','--',...consumed).split('\n').length,consumed.length);
 assert.equal(git('diff','--name-only',pin,'--',...consumed), '','Local Bricks4Agent files differ from the pinned revision');
 const client=output.outputFiles[0].contents;
@@ -60,10 +65,10 @@ assert(client.length<350*1024,'Startup script exceeds the 350 KiB budget');
 console.log('assets/studio.js',client.length,'bytes at startup');
 write('assets/studio.js',client);
 for(const file of [...extras,accelerator,'vendor/model4agent/sources.json'])files[file]=hash(read(file));
-const css=['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(p=>read(path.join(kit,p)).toString().replace("@import './palette.css';",'')).join('\n');
+const css=['palette.css','theme.css','common/BasicButton/BasicButton.theme.css','common/ImageViewport/ImageViewport.css','common/Splitter/Splitter.css'].map(p=>read(path.join(kit,p)).toString().replace("@import './palette.css';",'')).join('\n');
 const face='node_modules/@fontsource-variable/instrument-sans/';
 const font=read(face+'files/instrument-sans-latin-wght-normal.woff2');
-const composed=css+'\n'+read('vendor/model4agent/vision-panel.css').toString()+'\n'+['studio','adjust','layout','vision','editor','mobile'].map(p=>read('src/'+p+'.css').toString()).join('\n').replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
+const composed=css+'\n'+read('vendor/model4agent/vision-panel.css').toString()+'\n'+['studio','adjust','layout','vision','editor','mobile','workspace'].map(p=>read('src/'+p+'.css').toString()).join('\n').replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
 const styles=await build({stdin:{contents:composed,loader:'css'},write:false,minify:true,charset:'utf8'});
 write('assets/studio.css',styles.outputFiles[0].contents);
 const appVersion=JSON.parse(read('package.json')).version;

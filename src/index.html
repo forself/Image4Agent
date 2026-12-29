@@ -58,6 +58,10 @@
           <div id="view" class="seg" role="group" aria-label="比較預覽"></div>
         </div>
         <div id="stage"><canvas id="preview" width="1440" height="900" role="img" aria-describedby="dimensions"></canvas></div>
+        <div id="viewActions" role="group" aria-label="縮放與全螢幕">
+          <div id="zoomSteps"><output id="zoomValue" aria-label="縮放比例" aria-live="off"></output></div>
+          <div id="viewScale"></div><div id="viewExpand"></div>
+        </div>
       </section>
       <div id="visionTools" role="group" aria-label="圖片編輯工具">
         <div id="creative"><h3>繪圖與文字</h3></div>
@@ -69,6 +73,7 @@
       </div>
       <div id="queue" role="group" aria-labelledby="total"></div>
     </div>
+    <div id="panelGrip"></div>
     <aside id="settings" aria-labelledby="options">
       <div class="bar"><h2 id="options" data-t="settings"></h2><div id="reset"></div><div id="settingsDismiss"></div></div>
       <div class="field">
@@ -103,6 +108,7 @@
     </div>
     <div id="dockHome">
       <div id="mobileDock" role="group" aria-label="工具、輸出設定與下載">
+        <div id="dockSummary"></div>
         <div id="dockSwitches"></div>
         <span id="dockError" role="alert"></span>
       </div>
@@ -116,6 +122,7 @@
     <div id="drag" hidden data-t="release"></div>
   </main>
   <div id="dialogs" hidden>
+    <div id="fullPreview"></div>
     <div id="drawer">
       <section id="toolSheet" aria-labelledby="toolTitle" hidden>
         <div class="bar"><h2 id="toolTitle" data-t="advanced"></h2><div id="toolsDismiss"></div></div>
@@ -138,7 +145,9 @@
      </div>
      <div id="edBottom"><div id="edStatus" role="status"></div><div id="edProgress" hidden></div></div>
     </section>
-    <div id="guide"><p>手機與窄螢幕可從底列開啟「工具」與「設定」，再點一次即可收合。選好格式後可直接下載，多張時可選單張或全部 ZIP。</p><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「辨識文字（OCR）」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
+    <div id="guide"><p>選「滑動比較」，拖動分界線或用左右鍵，左邊是原圖，右邊是實際輸出。比較會對齊裁切與旋轉，縮放不會改變下載檔。</p>
+      <p>滾輪或雙指縮放，放大後拖曳平移。連點兩下切換 100% 與符合畫面。全螢幕可再按同一按鈕或 Esc 離開。</p>
+      <p>電腦可收合設定欄，拖動分隔線調寬度，雙擊或按 Enter 還原。一般模式只記住你調整的欄寬，敏感模式不讀寫此偏好。</p><p>手機與窄螢幕可從底列開啟「工具」與「設定」，再點一次即可收合。選好格式後可直接下載，多張時可選單張或全部 ZIP。</p><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「辨識文字（OCR）」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
       <h2 data-t="guide"></h2>
       <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol>
       <p data-t="limits"></p><p data-t="safety"></p>

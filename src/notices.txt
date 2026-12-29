@@ -21,8 +21,8 @@ The graph adaptation for BiRefNet Lite 512 uses BiRefNet (Copyright (c) 2024 Zhe
 Image4Agent 原創程式碼與內建的山湖日出範例圖採 MIT 授權。第三方作品各自保留原授權。
 Original Image4Agent code and its procedural landscape sample use the MIT license. Upstream materials retain their own licenses.
 
-介面元件與主題經由 Bricks4Agent 公開入口打包，採 MIT 授權。未包含地圖、圖磚、Leaflet 或 html2canvas。
-UI components and theme from Bricks4Agent are bundled via its public entry under MIT. Maps, tiles, Leaflet and html2canvas are excluded.
+包含 ImageViewport 比較畫布、Splitter 分隔線在內的介面元件與主題經由 Bricks4Agent 公開入口打包，採 MIT 授權。未包含地圖、圖磚、Leaflet 或 html2canvas。
+Bricks4Agent supplies the theme and UI components, including ImageViewport and Splitter, via its public entry under MIT. Maps, tiles, Leaflet and html2canvas are excluded.
 https://github.com/forself/Bricks4Agent/tree/{{BRICKS_PIN}}
 
 圖示使用 Google Material Design Icons，採 Apache License 2.0。Bricks4Agent 改以 Canvas Path2D 繪製部分圖示，色票亦參考 Material Design。裁切與旋轉圖示為 Image4Agent 原創。

@@ -4,6 +4,14 @@
 
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
+## 0.8.0 影像檢視與比較
+
+- 在「滑動比較」中拖動分界線。左側為匯入時的原圖，右側為實際編碼的結果。分界線可用左右鍵微調、Page Up / Page Down 大幅移動，Home / End 顯示完整的其中一側。
+- 比較會把原圖的裁切、旋轉、去背裁邊和尺寸對齊到輸出。繪圖中若移動圖層或改變構圖，會按畫布範圍比較。要看匯入的完整未裁切圖片，選「原圖」。
+- 可用滑鼠滾輪、雙指或放大縮小按鈕，放大後拖曳平移。連點兩下切換 100% 與符合畫面。畫布有焦點時可按 + / −、方向鍵、1 及 0。100% 代表一個圖片像素對應一個 CSS 像素。右下角可將預覽展開至整個瀏覽器視窗，再按關閉或 Esc 返回。
+- 電腦版可拖曳左、右欄間的分隔線，或用方向鍵調整。雙擊或按 Enter 重設。點箭頭收合輸出欄，下載按鈕會移到上方。一般模式僅在手動調整後儲存欄寬數字。儲存受限時仍可在分頁內調整。使用 [#private](index.html#private) 會略過欄寬偏好讀寫。
+- 加入圖片後，主要動作改為下載單張或全部 ZIP。行動版底部會標出目前這張的輸出像素、容量和變化比例。工作室產生可套用的完整預覽時會突出「套用此圖」，處理中則突出取消。
+
 ## 鍵盤與預覽
 
 - 先按 Tab，再按 Enter 直接前往主要內容。下一次 Tab 會選取「加入圖片」。跳轉保留網址中的 `#private`，敏感模式下繼續停用草稿自動儲存。
@@ -134,14 +142,15 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 
 不會自動上傳圖片、追蹤操作或使用遠端字型。只有主動啟用專案自動儲存時才會將草稿寫入此瀏覽器。程式以內容安全政策限制網路連線。圖片重新編碼後不保留來源檔案的完整 EXIF 或原有色彩描述檔，請自行保存原檔。匯出產物仍包含沿用的檔名及可見的圖片內容。
 
-原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/94c0747a71fd6581c6784191b1cf6e8492003b56/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.8.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
+原創程式與示範圖使用 [MIT](LICENSE)。元件、圖示、字型和建置工具見[中英文授權通知及原文](NOTICE.txt)。[Bricks4Agent](https://github.com/forself/Bricks4Agent/blob/2bef9ef7704204e2c35806ceb61dc7a335a6a668/LICENSE) 自有元件採 MIT，圖示與字型另依 Apache 2.0、OFL 1.1 授權。Model4Agent 1.8.0 加速器含 ONNX Runtime Web 1.31.1（MIT）。BiRefNet 的運算圖調整保留原作者的 MIT 聲明。各份原文及相依通知亦獨立保存於離線包的 `licenses/` 目錄。
 
 ## 開發與驗證
 
 下列步驟只用於從原始碼重建或執行自動測試。離線 ZIP 已包含建置完成的網頁。
 
-- 原始碼目錄與 Bricks4Agent 並列，固定提交 `94c0747a71fd6581c6784191b1cf6e8492003b56`。請使用 Node.js 22 以上及本機 Chrome、Edge。
+- 原始碼目錄與 Bricks4Agent 並列，固定提交 `2bef9ef7704204e2c35806ceb61dc7a335a6a668`。請使用 Node.js 22 以上及本機 Chrome、Edge。
 - `npm ci` 安裝開發工具，`npm run build` 從元件庫公開入口產生瀏覽器程式與主題。首頁啟動只需讀取 HTML、一份 JS 及一份 CSS。加速引擎獨立封裝，按需載入。
+- `npm run test:viewport` 驗證比較分界、透明像素、旋轉、縮放、觸控、欄寬偏好、敏感模式、輸出與操作狀態。另可執行 `node tests/viewport.mjs --root 解壓後的資料夾 --parallel`。
 - `npm run verify` 對照 [bricks.lock.json](bricks.lock.json) 的元件與檔案清單，重建核對雜湊並檢查原始碼的元件與樣式規則。
 - `npm run pack` 先驗證建置產物，再輸出 `dist/Image4Agent.zip` 及同名 SHA-256 檔，獨立解壓核對內容及 CRC。
 - `npm run audit:licenses` 核對授權原文、元件、字型與雙語歸屬。通過測試後以 `npm run release:files` 同步可公開的下載檔。公開網站的入口參考 `scripts/web.mjs`，額外使用 SRI 與 CSP 驗證指令碼，避免影響直接開檔的離線版。

@@ -126,7 +126,7 @@ function pixels(n) {
   return n;
 }
 
-function plan(source, settings) {
+export function plan(source, settings) {
   const {width: W, height: H} = source;
   checkSize(W, H);
   const {rotation = 0, resize = 'original', width, height, allowUpscale} = settings;

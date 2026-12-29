@@ -19,7 +19,8 @@
   --gap:clamp(16px,2.5vw,24px);
   --nav-height:72px;
   --control-height:44px;
-  --footer-height:calc(var(--control-height) + var(--cl-space-sm) + var(--cl-space-xl));
+  --footer-end:24px;
+  --footer-height:calc(var(--control-height) + var(--cl-space-sm) + var(--footer-end));
   --work-height:min(1000px,calc(100svh - var(--nav-height) - 1px - 2 * var(--inset) - var(--footer-height)));
   --inset:clamp(16px,1.7vw,24px);
   --line:1px solid var(--cl-border);
@@ -106,16 +107,12 @@ header .tools{gap:24px}
 #studio #view .basic-btn--css:focus-visible{outline-offset:-3px}
 #kind{letter-spacing:.04em;font-size:var(--cl-font-size-md);font-weight:600;color:var(--cl-blue-grey-700)}
 #stage,.cropstage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
-#preview,#selection{
+#selection{
   display:block;max-width:100%;max-height:100%;object-fit:contain;
   box-shadow:var(--cl-shadow-md);
   background:repeating-conic-gradient(var(--cl-grey-200) 0% 25%,var(--cl-paper) 0% 50%) 0/18px 18px;
 }
-#preview{border-radius:var(--cl-radius-xs)}
-@supports(width:1cqw){
-  #stage{container-type:size}
-  #preview{width:min(100cqw,calc(100cqh * var(--image-aspect,1.6)));height:auto}
-}
+#stage{container-type:size}
 #source{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dimensions{white-space:nowrap}
 #adjustTools{grid-column:1/-1;min-height:44px}
@@ -179,7 +176,7 @@ header .tools{gap:24px}
 #status{overflow-wrap:anywhere}
 #status:empty{display:none}
 /* Keep download feedback in a stable row, outside the settings stack. */
-.workspace-content>footer{margin-top:auto;padding-block:var(--cl-space-sm) var(--cl-space-xl);min-height:var(--footer-height);gap:var(--gap)}
+.workspace-content>footer{margin-top:auto;padding-block:var(--cl-space-sm) var(--footer-end);min-height:var(--footer-height);gap:var(--gap)}
 footer #status{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:end;color:var(--cl-primary-dark)}
 @media(min-width:901px) and (min-height:780px){
   .workgrid>#settings{min-height:max(648px,var(--work-height))}

@@ -46,7 +46,7 @@ for(const [file,source,phrase] of origins) {
   assert(text(file).includes(phrase),phrase);
   assert(notice.includes(text(file)),file+' must have its full text in NOTICE.txt');
 }
-for(const phrase of ['元件與授權','Components and licenses','Canvas Path2D','圖示','字型','Original Image4Agent','Bricks4Agent/tree/'+lock.pin,'esbuild','Instrument Sans','Apache License 2.0'])assert(notice.includes(phrase),phrase);
+for(const phrase of ['元件與授權','Components and licenses','ImageViewport 比較畫布','Splitter 分隔線','including ImageViewport and Splitter','Canvas Path2D','圖示','字型','Original Image4Agent','Bricks4Agent/tree/'+lock.pin,'esbuild','Instrument Sans','Apache License 2.0'])assert(notice.includes(phrase),phrase);
 assert(!notice.includes('{{'));
 assert(notice.includes(text('vendor/model4agent/vision/NOTICES.md')));
 for(const name of ['MODNet','U²-NetP','BiRefNet Lite 512','waifu2x','PP-MattingV2','PP-Matting','Swin-UNet Photo','ONNX Runtime Web'])assert(notice.includes(name),name);

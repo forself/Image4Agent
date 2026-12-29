@@ -1,5 +1,5 @@
 {
-  "pin": "94c0747a71fd6581c6784191b1cf6e8492003b56",
+  "pin": "2bef9ef7704204e2c35806ceb61dc7a335a6a668",
   "version": "0.28.2",
   "sources": [
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/BasicButton/BasicButton.js",
@@ -8,12 +8,18 @@
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/ColorPicker/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Icon/Icon.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Icon/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/ImageViewport/ImageViewport.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/ImageViewport/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/ImageViewport/locale.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Link/Link.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Link/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/NativeDialog/NativeDialog.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/NativeDialog/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Progress/Progress.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/Progress/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/Splitter/Splitter.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/Splitter/index.js",
+    "../Bricks4Agent/packages/javascript/browser/ui_components/common/Splitter/locale.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/common/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/data/index.js",
     "../Bricks4Agent/packages/javascript/browser/ui_components/editor/index.js",
@@ -49,8 +55,8 @@
   "files": {
     "assets/drawing.js": "659c5a35ab01984a7067b491e4a09049a42b077648814a29edce7377c499f389",
     "assets/documents.js": "66fa3d876a87658d4bb911636826458a61cacfc59b1915a3b4c0c36364b68e1f",
-    "assets/vision.js": "f259668f5efc1f63871dd3017e36a7ba3758fc69a269918322fdbd2cc626af3a",
-    "assets/studio.js": "914396ebbf92248bc635dc0e2804b314a4de377af308dc6713b91cd068108035",
+    "assets/vision.js": "c2c377e32bd8846ac521ded997a8cae9457ef34f69a973421d4eccf5395ea6f4",
+    "assets/studio.js": "dfe71ecce9177504a4ccb955e2c99e0e9f6743974209ed2b64be173bbb84f0b5",
     "vision/ocr-accelerator.js": "d78a208e3a3a7868e16132bffc591795cf3feb487c43aea4fb53a7b6c089dac7",
     "vendor/image-docs/sources.json": "92bd9bff7f60075a7e87d4350516b7f6705c311f680d568d65c97d732c91aa1d",
     "vendor/image-docs/index.js": "67bd3dc8b1e9db5fccda43d9c793262be6a77f493d6de54babe4f27dc292a0fb",
@@ -102,9 +108,9 @@
     "vendor/inpaint/inpaint.js": "824e34e5136309643ab6148d18a1a2d6b4708b37125c17c2a713dfec9f10f740",
     "vision/accelerator.js": "be2ee5c7badb6ede7e10b88845fe94bc1f93061b752cf8bfcea754252fd3a027",
     "vendor/model4agent/sources.json": "a3c33b1fb80a5029a44fa2e6b2f2647aefb0d5b4164e0f53f9b38afff128153f",
-    "assets/studio.css": "9ed26977e069ba38af76a1b1f8beda457336c17bc47add3ce105cd0577c3e72f",
+    "assets/studio.css": "c7683ea5a012cb126613148676e8c258ce3b8f8668a03f15c24dc9935251f9ed",
     "assets/share.png": "7300f5373454239d73fd4d6c34a6ec50ec0f95676229fa448f94190d035ba3e4",
-    "index.html": "e86f30eff112439014e18ce7b9472b0fd1c6064152448c031863c682fdba21b5",
+    "index.html": "6332c532f822711e9d42fbf6220de01f4f8fa8f17f03aca2ebd8378c5d5e969a",
     "licenses/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
     "licenses/BiRefNet-MIT.txt": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb",
     "licenses/Bricks4Agent-MIT.txt": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f",
@@ -122,6 +128,6 @@
     "licenses/licenses-LICENSE-jsonhpp.txt": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86",
     "licenses/licenses-LICENSE-shaderc.txt": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256",
     "licenses/ZIP-components.txt": "38fe4ca775e2eb2ec2c4f26bf61e9a7345dc29dbea7830f1fd9f370cb5a8dd72",
-    "NOTICE.txt": "fa88930f6ac76ddced30a7d2efa6116952cc176afa719b1f4aa450be1be1f0d5"
+    "NOTICE.txt": "be4c8eb48dcc911863d3d9b0ad4eef65b01a070acb4edfbc4227a76aeb2451ce"
   }
 }

@@ -91,7 +91,7 @@ export function mobileWorkspace({launch,one,bulk,refresh,sizing}){
     widget.element.title=full;
     widget.element.setAttribute('aria-label',full);
   }
-  function update(n,format,enabled){
+  function update(n,format,enabled,result,task){
     const many=n>1,all=t('saveAll',{n}),single=t(many?'saveOne':'download');
     const ext={jpeg:'JPG',png:'PNG',webp:'WebP'}[format];
     for(const item of shortcuts)item.setDisabled(!enabled);
@@ -102,6 +102,12 @@ export function mobileWorkspace({launch,one,bulk,refresh,sizing}){
       caption(bulk,all);caption(one,single);
     }
     $('dockError').textContent=$('problem').hidden?'':$('problem').textContent;
+    const summary=$('dockSummary');
+    summary.textContent=result?[
+      (many?t('thisOutput')+' ':'')+result.width+' × '+result.height+' px',
+      $('after').textContent,$('change').textContent
+    ].join('  ·  '):t(task==='error'?'err':'pending');
+    summary.classList.toggle('larger',$('change').classList.contains('larger'));
   }
-  return {update};
+  return {update,compact};
 }

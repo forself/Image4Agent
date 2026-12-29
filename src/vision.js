@@ -48,7 +48,8 @@ function trimmed(src){
     x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=y;
   }
   if(x1<0)throw Error(t('emptyCut'));
-  const c=surface(x1-x0+1,y1-y0+1);ctx(c).drawImage(src,-x0,-y0);return c;
+  const c=surface(x1-x0+1,y1-y0+1);ctx(c).drawImage(src,-x0,-y0);
+  c.trimOffset={x:x0,y:y0};return c;
 }
 // Work with coverage only. The original RGB pixels remain available for restore strokes.
 function compose(base,mask,settings,full){
@@ -160,6 +161,7 @@ export function imageLab({getActive,getItems,commit}){
     for(const b of actions)b.setDisabled(!!busy);
     runBtn.setDisabled(!!busy||!base);
     apply.setDisabled(!!busy||!ready||local);multi.setDisabled(!!busy||!ready||local);
+    $('labButtons').dataset.phase=locked?'busy':ready&&!local?'apply':'preview';
     const timing=ready&&method==='model'&&modelPanel?.timing;
     $('labHint').textContent=(timing?timing+'　':'')+(ready?(local?t('partial'):enhance?t('changed'):t('maskHint')):base?t('local',{w:base.width,h:base.height}):'');
     canvas.dataset.pen=String(!busy&&ready&&!enhance&&pen!=='browse');
@@ -306,7 +308,7 @@ export function imageLab({getActive,getItems,commit}){
   }
   async function save(all){
     const list=all?getItems().slice():[sourceItem];
-    const replacements=new Map();
+    const replacements=new Map(),offsets=new Map();
     let total=0;
     for(const [index,item] of list.entries()){
       guard();report(t('aiBusy',{i:index+1,n:list.length}));
@@ -323,12 +325,13 @@ export function imageLab({getActive,getItems,commit}){
         if(!blob||blob.size>64*1048576)throw Error(t('failed'));
         total+=blob.size;if(total>512*1048576)throw Error(t('tooBig'));
         replacements.set(item,blob);
+        if(final.trimOffset)offsets.set(item,final.trimOffset);
       }finally{
         if(!current){release(input);release(effect);}
         if(final!==effect)release(final);
       }
     }
-    guard();await commit(replacements,!enhance&&settings.bg==='transparent');lab.close();
+    guard();await commit(replacements,!enhance&&settings.bg==='transparent',offsets);lab.close();
   }
   async function process(saveResult,all=false){
     if(locked||!base||modelPanel.busy)return;

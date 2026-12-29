@@ -58,12 +58,6 @@
 }
 @media(max-width:570px){
  .editbar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(44px,auto));row-gap:var(--cl-space-sm)}
- #visionTools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(44px,auto));gap:var(--cl-space-sm)}
- #visionTools .basic-btn--css{grid-column:span 2;min-width:0;margin-inline:0}
- #visionTools:has(#aiRestore[hidden]) :is(#openCutout,#openEnhance){grid-column:span 3}
- #visionTools #aiRestore{margin-inline-start:0}
- #visionTools .basic-btn--css .basic-btn__label{white-space:normal}
- #visionTools .basic-btn--css .basic-btn__icon{display:none}
  #import,#edit{display:flex;justify-content:space-between}
  #drawingEntry,#import #open{flex:1}
  #import .basic-btn--css{width:100%;min-width:0}

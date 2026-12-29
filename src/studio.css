@@ -54,7 +54,7 @@ header .tools{gap:24px}
 #guideBtn{padding-inline:var(--cl-space-lg)}
 #guideBtn,#pickFiles{gap:8px}
 #pickFiles{padding-inline:20px;min-width:132px}
-#pickFiles .basic-btn__icon,.basic-btn--primary .basic-btn__icon{color:var(--cl-paper)}
+.basic-btn--primary .basic-btn__icon{color:var(--cl-paper)}
 .workspace{padding-block:var(--inset)}
 /* Eight tracks for the image, four for output settings on the same 12-column grid. */
 .workgrid{display:grid;grid-template-columns:minmax(0,1fr) max(292px,calc((100% - 2 * var(--gap)) / 3));align-items:start;gap:var(--gap)}

@@ -1,6 +1,7 @@
 // Real controls, real file downloads and a fresh browser profile per run.
 // Default: file:// + loopback. --root DIR [--serve] or --url https://.../
 // Fixtures are generated locally and never sent to a server.
+import {mobileActions} from './mobile-actions.mjs';
 import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -97,7 +98,7 @@ async function exercise(url,width,height){
   };
   const ready=()=>page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   const open=async()=>{
-    await ready();await click('openEditor');await $('edRoot').waitFor();
+    await ready();await mobileActions(page,click).tool('openEditor');await $('edRoot').waitFor();
     await page.waitForFunction(()=>document.getElementById('edSurface').clientWidth>10);
   };
   const status=async text=>page.waitForFunction(t=>document.getElementById('edStatus').textContent.includes(t),text);

@@ -1,3 +1,4 @@
+import {mobileActions} from './mobile-actions.mjs';
 import {assertScriptPolicy} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -196,6 +197,7 @@ async function exercise(page, row, url) {
   const ready = () => page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
   const shot = name => page.screenshot({ path: path.join(out, row.id + '-' + name + '.png'), fullPage: true });
   const click = selector => row.width <= 1024 ? page.locator(selector).tap() : page.locator(selector).click();
+  const mobile = mobileActions(page, id => click('#' + id));
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   await page.addInitScript(observeStartup);
   await page.goto(url, { timeout: 45000 });
@@ -240,7 +242,7 @@ async function exercise(page, row, url) {
     return file.bytes;
   };
   row.exports = [];
-  await click('#fmt-' + ext);
+  await mobile.setting('fmt-' + ext);
   await ready();
   await click('#rotate');
   await ready();
@@ -292,12 +294,13 @@ async function exercise(page, row, url) {
   const remaining = await download(page, page.locator('#saveOne'));
   await inspect(page, remaining.bytes, ext, false);
   const other = ext === 'png' ? 'webp' : 'png';
-  await click('#fmt-' + other);
+  await mobile.setting('fmt-' + other);
   const converted = await checkExport('convert', other, [40, 28]);
   for (let turns = 1; turns <= 4; turns++) {
     await click('#rotate');
     await checkExport('rotate' + turns * 90, other, turns % 2 ? [28, 40] : [40, 28], turns % 4);
   }
+  await mobile.openSettings();
   await click('#fmt-jpeg');
   await ready();
   const slider = page.locator('#qualityRange');
@@ -305,15 +308,20 @@ async function exercise(page, row, url) {
   await slider.press('ArrowLeft');
   await ready();
   assert.equal(await page.textContent('#qualityValue'), (quality - 1) + '%');
+  await mobile.closeSettings();
   const medium = await checkExport('quality84', 'jpg', [40, 28]);
+  await mobile.openSettings();
   await slider.press('End');
+  await mobile.closeSettings();
   const high = await checkExport('quality100', 'jpg', [40, 28]);
   assert(!medium.equals(high), 'JPEG quality must affect encoded data');
   const resize = async (name, w, h) => {
+    await mobile.openSettings();
     await click('#mode [role=combobox]');
     await page.getByRole('option', { name }).click();
     if (w) await page.locator('#width input').fill(String(w));
     if (h) await page.locator('#height input').fill(String(h));
+    await mobile.closeSettings();
   };
   await resize(/指定寬度/, 20);
   const jpg = await checkExport('width', 'jpg', [20, 14]);
@@ -322,14 +330,18 @@ async function exercise(page, row, url) {
   await checkExport('height', 'jpg', [30, 21]);
   await resize(/限制最大寬高/, 28, 16);
   await checkExport('fit', 'jpg', [23, 16]);
+  await mobile.openSettings();
   await page.locator('#width input').fill('80');
   await page.locator('#height input').fill('80');
+  await mobile.closeSettings();
   await checkExport('upscaleOff', 'jpg', [40, 28]);
+  await mobile.openSettings();
   await click('#upscale label');
+  await mobile.closeSettings();
   await checkExport('upscaleOn', 'jpg', [80, 56]);
   await resize(/指定寬高/, 28, 16);
   await checkExport('exact', 'jpg', [28, 16]);
-  await click('#resetSettings');
+  await mobile.setting('resetSettings');
   await checkExport('reset', 'jpg', [40, 28]);
   assert.equal(await slider.inputValue(), '85');
   assert.equal(await page.locator('#upscale input').isChecked(), false);

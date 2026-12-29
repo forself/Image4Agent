@@ -62,7 +62,16 @@ for (const model of globalThis.Model4AgentVision.catalog) {
 assert(!lock.sources.some(p=>/vendor\/|refresource\/|RegionMap\//.test(p)));
 const font=data('node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2');
 assert(text('assets/studio.css').includes(font.toString('base64')));
-assert(!/https?:\/\//.test(text('index.html')));
+// Only the three inert link-preview declarations may contain an absolute URL.
+const site='https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/';
+let local=text('index.html');
+for(const [attr,path] of [['property="og:url"',''],['property="og:image"','assets/share.png'],['name="twitter:image"','assets/share.png']]){
+  const meta='<meta '+attr+' content="'+site+path+'">';
+  assert(local.includes(meta),meta);
+  local=local.replace(meta,'');
+}
+assert(!/https?:\/\//i.test(local));
+assert.equal(hash(data('assets/share.png')),lock.files['assets/share.png']);
 if(process.argv.includes('--zip')){
  const archive=data('dist/Image4Agent.zip');
  const zip=await JSZip.loadAsync(archive,{checkCRC32:true});

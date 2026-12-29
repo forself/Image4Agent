@@ -1,3 +1,4 @@
+import {mobileActions} from './mobile-actions.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {parseArgs} from 'node:util';
@@ -57,7 +58,7 @@ try{
       clear=[0,0,0,0],white=[255,255,255,255],yellow=[255,255,0,255];
     await page.goto(target.href);await ready();await check();
     await click('stitch');await page.locator('#message').waitFor();await click('ok');
-    await click('fmt-png');await ready();
+    await mobileActions(page,click).setting('fmt-png');await ready();
     // No files leave the tab. The first image contains an off-centre white
     // vertical gutter and a transparent horizontal one.
     await page.evaluate(async()=>{

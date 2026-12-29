@@ -1,5 +1,6 @@
 // node tests/demand.mjs --root <unpacked ZIP> | --serve --root dist/web | --url https://.../Image4Agent/
 // Network-free file tests use a temporary copy. Only the local rehearsal simulates a bad HTTP response.
+import {mobileActions} from './mobile-actions.mjs';
 import {strict as assert} from 'node:assert';
 import {createHash} from 'node:crypto';
 import {once} from 'node:events';
@@ -133,7 +134,7 @@ async function run(width,height){
   };
   const closeDrawing=async()=>{await click('edClose');await element('edRoot').waitFor({state:'hidden'})};
   const openVision=async()=>{
-   await click('openCutout');await element('labCanvas').waitFor();
+   await mobileActions(page,click).tool('openCutout');await element('labCanvas').waitFor();
    await page.waitForFunction(()=>document.getElementById('labCanvas').width>300);
    await click('labClose');await element('imageLab').waitFor({state:'hidden'});
   };

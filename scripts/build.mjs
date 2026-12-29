@@ -63,11 +63,16 @@ for(const file of [...extras,accelerator,'vendor/model4agent/sources.json'])file
 const css=['palette.css','theme.css','common/BasicButton/BasicButton.theme.css'].map(p=>read(path.join(kit,p)).toString().replace("@import './palette.css';",'')).join('\n');
 const face='node_modules/@fontsource-variable/instrument-sans/';
 const font=read(face+'files/instrument-sans-latin-wght-normal.woff2');
-const composed=css+'\n'+read('vendor/model4agent/vision-panel.css').toString()+'\n'+['studio','adjust','layout','vision','editor'].map(p=>read('src/'+p+'.css').toString()).join('\n').replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
+const composed=css+'\n'+read('vendor/model4agent/vision-panel.css').toString()+'\n'+['studio','adjust','layout','vision','editor','mobile'].map(p=>read('src/'+p+'.css').toString()).join('\n').replace('FONT_SOURCE','data:font/woff2;base64,'+font.toString('base64'));
 const styles=await build({stdin:{contents:composed,loader:'css'},write:false,minify:true,charset:'utf8'});
 write('assets/studio.css',styles.outputFiles[0].contents);
 const appVersion=JSON.parse(read('package.json')).version;
-write('index.html',read('src/index.html').toString().replace('{{VERSION}}',appVersion));
+const share=read('assets/share.png');
+assert.equal(share.toString('ascii',1,4),'PNG');
+assert.deepEqual([share.readUInt32BE(16),share.readUInt32BE(20)],[1200,630]);
+files['assets/share.png']=hash(share);
+const theme=css.match(/--cl-teal-800:\s*(#[a-f\d]{6})/i)[1];
+write('index.html',read('src/index.html').toString().replace('{{VERSION}}',appVersion).replace('{{THEME_COLOR}}',theme));
 // Fail on new dependencies until their redistribution requirements have been reviewed.
 const outputs=[output,...Object.values(bundles)].flatMap(b=>Object.values(b.metafile.outputs));
 const emitted=new Set(outputs.flatMap(o=>Object.keys(o.inputs)));

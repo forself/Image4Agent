@@ -1,4 +1,5 @@
 // Full editor flow with real packs and synthetic inputs. No network model download.
+import {mobileActions} from './mobile-actions.mjs';
 import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -131,7 +132,7 @@ async function exercise(url,width,height){
     })));
     await page.waitForFunction(()=>document.querySelector('#source').textContent==='synthetic.png');
     await verifyModules();
-    await click('openEditor');await $('edRoot').waitFor();await click('edTab-ocr');await $('edPage-ocr').waitFor();
+    await mobileActions(page,click).tool('openEditor');await $('edRoot').waitFor();await click('edTab-ocr');await $('edPage-ocr').waitFor();
     const issues=await page.evaluate(()=>['edRoot','edTabs','edInspector','edCommands'].filter(id=>{
       const el=document.getElementById(id);return el.scrollWidth>el.clientWidth+2;
     }));

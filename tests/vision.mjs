@@ -1,3 +1,4 @@
+import {mobileActions} from './mobile-actions.mjs';
 import {assertScriptPolicy,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -96,8 +97,9 @@ async function exercise(width,height){
     const [chooser]=await Promise.all([page.waitForEvent('filechooser'),click(id)]);
     await chooser.setFiles(files);
   };
+  const mobile=mobileActions(page,click);
   const open=async id=>{
-    await click(id);
+    await mobile.tool(id);
     await page.locator('#labRun:enabled').waitFor();
     await verifyModules(modules.vision);
     await page.waitForFunction(()=>document.querySelector('#labCanvas').width>1);
@@ -221,8 +223,10 @@ async function exercise(width,height){
     await page.evaluate(()=>new Promise(requestAnimationFrame));
   }
   async function restore(expected){
-    await click('aiRestore');
+    await mobile.tool('aiRestore');
     if(await page.locator('#message').isVisible())await click('ok');
+    // Ensure the action itself was hidden, not merely its containing sheet.
+    await page.waitForFunction(()=>document.querySelector('#aiRestore')?.hidden===true);
     await page.locator('#aiRestore').waitFor({state:'hidden'});await ready();
     assert.equal((await sample('preview')).hash,expected);
   }
@@ -329,7 +333,7 @@ async function exercise(width,height){
       const csp=response.headers()['content-security-policy'];
       assertScriptPolicy(csp);
     }
-    await click('fmt-png');await ready();
+    await mobile.setting('fmt-png');await ready();
     // Synthetic silhouettes and deterministic grain only. No external images.
     const fixtures=await page.evaluate(()=>[[152,160],[49,43],[16,16]].map(([w,h],i)=>{
       const c=document.createElement('canvas');c.width=w;c.height=h;

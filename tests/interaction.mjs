@@ -1,3 +1,4 @@
+import {mobileActions} from './mobile-actions.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {pathToFileURL} from 'node:url';
@@ -85,6 +86,8 @@ try{
   for(const [selector,[left,right,w,h]] of Object.entries(layoutMetrics)){
     assert(left>=0&&right<=320&&w>0&&h>0,selector+' clipped '+JSON.stringify(layoutMetrics));
   }
+  const mobile=mobileActions(page,tap);
+  await mobile.openSettings();
   const mode=async index=>{
     const combo=page.locator('#mode [role=combobox]');
     await combo.press('Enter');await combo.press('Home');
@@ -108,6 +111,7 @@ try{
   await page.fill('#width input','73');await page.press('#width input','ArrowUp');await ready();
   assert.deepEqual(await size(),[74,119]);
   await tap('resetSettings');await ready();assert.deepEqual(await size(),[180,110]);
+  await mobile.closeSettings();
   await insert('drop',80);
   await page.evaluate(()=>document.querySelector('#abort').click());
   await page.locator('#task').waitFor({state:'hidden'});

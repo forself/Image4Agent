@@ -4,6 +4,13 @@
 
 可離線使用的繁體中文圖片工具箱。使用 Bricks4Agent 元件，圖片經由瀏覽器本機解碼、編輯及匯出。介面不需要帳號、API 金鑰、外部圖庫或圖片伺服器。
 
+## 手機與平板
+
+- 由預覽下方直接繪圖、辨識文字、調色或去背。「工具」依繪圖與文字、修補與增強、調整與批次處理分組。
+- 點底列「設定」修改輸出格式、品質與尺寸。再點一次、按收合或 Esc 返回，設定會保留。旋轉裝置也會沿用同一組設定。
+- 直接按「下載」取得目前圖片。多張時選「單張」或「全部 ZIP」。處理中及尺寸錯誤時無法下載，避免匯出上一個版本。
+- 分享預覽為專案內建山湖圖，不含使用者檔案。用 `node scripts/share-preview.mjs` 可重製，載入工具箱時不會下載此圖。
+
 ## 首次使用與離線開啟
 
 完整解壓 [Image4Agent.zip](https://github.com/forself/Image4Agent/releases/latest/download/Image4Agent.zip)，保留所有子目錄，直接開啟 `index.html` 即可使用。首次開啟圖片工具箱只讀取 HTML、一份樣式及一份啟動程式。無須安裝軟體或啟動伺服器。
@@ -143,6 +150,8 @@ Import an image and open the editor. Draw, group, mask or transform layers. Sele
 - `npm test` 重跑打包、瀏覽器編解碼、ZIP 互通、觸控、鍵盤及四組視窗的本機 HTTP 與離線 ZIP 操作測試。畫面截圖與載入數據輸出至 `output/playwright/`。
 
 ## English
+
+On narrow screens the bottom bar keeps download, tools and settings in reach. Select a single image or the full ZIP for a batch. Tap a panel's button again or press Escape to collapse it without losing changes. Drawing, OCR, color and cutout shortcuts sit below the preview. Link previews use the bundled landscape illustration, never a user's image.
 
 The offline archive includes the complete app. Open `index.html` after extraction. The home page loads only HTML, CSS and the startup script. Drawing loads when the editor opens. OCR and translation load on first execution. The image AI tools share a separate module. The browser reuses these scripts until the page closes or reloads. If a file is missing, restore the extracted folder and retry. Optional AI model packs are separate.
 

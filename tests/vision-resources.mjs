@@ -28,6 +28,7 @@ SOFTWARE.
 // Test accelerator integrity, retries and fallback after opening the real image lab.
 // node tests/vision-resources.mjs --root dist/web --all --width 390
 // --file tests an extracted ZIP. --url tests only the specified website.
+import {mobileActions} from './mobile-actions.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
@@ -122,12 +123,20 @@ async function exercise(width){
             }
             return route.continue();
           });
-          const entry=await page.goto(base.href);
-          if(policy)assert.equal(entry.headers()['content-security-policy'],policy.csp);
+          const css='assets/studio.css',styleURL=new URL(css,base).href;
+          const [style,entry]=await Promise.all([page.waitForResponse(styleURL),page.goto(base.href)]);
+          assert.equal(style.status(),200,'The test requires the packaged stylesheet');
+          if(policy){
+            assert.equal(entry.headers()['content-security-policy'],policy.csp);
+            assert.equal(createHash('sha256').update(await style.body()).digest('hex'),policy.files[css],css);
+          }
+          assert(await page.evaluate(url=>Array.from(document.styleSheets).some(s=>s.href===url&&!s.disabled),styleURL),
+            'The stylesheet must be active before testing responsive controls');
           await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
           await verifyModules();
           assert.equal(await page.evaluate(()=>typeof globalThis.Model4AgentVision),'undefined');
-          await page.locator('#openCutout')[touch?'tap':'click']();
+          const click=id=>page.locator('#'+id)[touch?'tap':'click']();
+          await mobileActions(page,click).tool('openCutout');
           await page.locator('#labRun:enabled').waitFor();
           await verifyModules(modules.vision);
           assert.equal(await page.evaluate(()=>typeof globalThis.Model4AgentVision?.load),'function');

@@ -1,4 +1,4 @@
-Image4Agent 0.7.1
+Image4Agent 0.7.2
 元件與授權 / Components and licenses
 
 本版新增的圖層編輯器、合成資料訓練的 Model4Agent Inpaint 與整合程式採 MIT。讀取模型封裝使用 JSZip 3.10.1，選用 MIT 授權，第三方相依套件原文見 licenses/ZIP-components.txt。文字辨識與翻譯引擎各依其原授權散布，請保留下列雙語通知、著作權及授權全文。Bergamot 的 MPL 2.0 涵蓋部分及修改的對應原始碼取得方式詳見 vendor/image-docs/NOTICES.zh-TW.md 及翻譯模型包。
@@ -33,8 +33,8 @@ https://github.com/google/material-design-icons
 Instrument Sans by the Instrument Sans Project Authors, SIL Open Font License 1.1. The Fontsource Latin WOFF2 is embedded unchanged.
 https://github.com/Instrument/instrument-sans
 
-建置工具 esbuild 和產生的輔助程式採 MIT 授權。JSZip 僅用於建立與測試離線包，Playwright 僅用於測試，兩者皆未打包進瀏覽器程式。
-The build tool esbuild and its generated helpers use the MIT license. JSZip is used for packaging and testing, and Playwright for testing. Neither is bundled in the browser application.
+建置工具 esbuild 和產生的輔助程式採 MIT 授權。JSZip 用於打包、測試及讀取 OCR 與翻譯模型包。Playwright 用於測試及製作靜態分享預覽，未隨網頁散布。分享圖沿用本專案的原創圖示與山湖範例，採 MIT 授權。
+The build tool esbuild and its generated helpers use the MIT license. JSZip is used for packaging, testing and reading OCR and translation archives. Playwright is used for tests and rendering the static share image and is not distributed with the app. The share image uses this project's original logo and landscape under MIT.
 
 依序附上 Image4Agent、Model4Agent、BiRefNet Lite 512、Bricks4Agent、Google Material Design Icons、Instrument Sans、esbuild 與 ONNX Runtime Web 及相依項目的授權原文。
 The license texts below cover Image4Agent, Model4Agent, BiRefNet Lite 512, Bricks4Agent, Google Material Design Icons, Instrument Sans, esbuild, ONNX Runtime Web and its dependencies.

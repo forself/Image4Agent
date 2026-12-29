@@ -2,6 +2,7 @@
 // node tests/editor-repair.mjs [--root DIR | --http | --url https://.../]
 // --gpu requires the automatic backend to use physical WebGPU for the three
 // main viewports. A separate browser without GPU must always retry on CPU.
+import {mobileActions} from './mobile-actions.mjs';
 import {startup,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -98,7 +99,7 @@ try {
           await chooser.setFiles({name:'repair-fixture.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
           await p.waitForFunction(()=>document.querySelector('#preview').width===256&&document.documentElement.dataset.ready==='true');
           await verifyModules();
-          await press('openRepair');
+          await mobileActions(p,press).tool('openRepair');
           await $('edMask').waitFor({state:'visible'});
           const mask=$('edMask'),canvas=$('edSurface');
           const snap=()=>canvas.evaluate(async c=>{

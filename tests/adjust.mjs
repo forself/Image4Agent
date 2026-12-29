@@ -1,3 +1,4 @@
+import {mobileActions} from './mobile-actions.mjs';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
@@ -18,6 +19,7 @@ async function exercise([width,height]){
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(target).origin)errors.push(r.url());});
   const click=id=>touch?page.locator('#'+id).tap():page.locator('#'+id).click();
+  const mobile=mobileActions(page,click);
   const fill=(id,value)=>page.fill('#adjust-'+id,String(value));
   const ready=()=>page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
   async function apply(){
@@ -66,13 +68,13 @@ async function exercise([width,height]){
     await page.waitForFunction(expected=>document.getElementById('source').textContent===expected,expected);await ready();
   };
   await add([file('sample.jpg',tagged,'image/jpeg')],'sample.jpg');
-  await click('adjustOutput');await click('adjust-meta');
+  await mobile.tool('adjustOutput');await click('adjust-meta');
   await page.getByText('TESTCAM',{exact:true}).waitFor();await apply();
   const clean=await download();
   assert(!clean.data.includes('TESTCAM')&&!clean.data.includes('Exif\0\0'));
   await add([file('四角.png',bytes('colour'))],'四角.png');
-  await click('fmt-png');await ready();
-  await click('adjustVisual');await fits();
+  await mobile.setting('fmt-png');await ready();
+  await mobile.tool('adjustVisual');await fits();
   await fill('exposure',-1);await ready();assert.deepEqual(await sample(45,40),[92,92,92,255]);
   await fill('exposure',1);await ready();assert.deepEqual(await sample(45,40),[176,176,176,255]);
   await fill('exposure',0);await fill('temperature',100);await ready();
@@ -89,7 +91,7 @@ async function exercise([width,height]){
   await fill('contrast',0);await ready();assert.deepEqual(await sample(210,140),[128,128,128,255]);
   await click('adjustCancel');await page.locator('#adjustPanel').waitFor({state:'hidden'});await ready();
   assert.deepEqual(await sample(15,10),[255,0,0,255]);
-  await click('adjustVisual');await click('adjust-mark');await click('adjust-mark-text');
+  await mobile.tool('adjustVisual');await click('adjust-mark');await click('adjust-mark-text');
   assert(await page.isDisabled('#adjustApply'));
   await fill('water','Image');await fill('alpha',100);await ready();
   assert(await page.locator('#preview').evaluate(c=>c.getContext('2d').getImageData(160,115,80,45).data.some((v,i)=>i%4===0&&v>100)));
@@ -103,14 +105,14 @@ async function exercise([width,height]){
   await click('adjust-place-repeat');await fill('alpha',100);await ready();
   assert.deepEqual(await sample(60,80),[255,255,255,255]);assert.deepEqual(await sample(180,80),[255,255,255,255]);
   await apply();
-  await click('adjustOutput');await click('adjust-capped');
+  await mobile.tool('adjustOutput');await click('adjust-capped');
   assert(await page.isDisabled('#adjustApply'));assert.match(await page.innerText('#adjustProblem'),/PNG/);
-  await click('adjustReset');await apply();await click('resetSettings');await ready();
+  await click('adjustReset');await apply();await mobile.setting('resetSettings');await ready();
   await add([file('noise.png',bytes('noise'))],'noise.png');
   for(const fmt of ['jpeg','webp']){
-    await click('fmt-'+fmt);await ready();
+    await mobile.setting('fmt-'+fmt);await ready();
     assert((await download()).data.length>24*1024);
-    await click('adjustOutput');await click('adjust-capped');await fill('limit',1);
+    await mobile.tool('adjustOutput');await click('adjust-capped');await fill('limit',1);
     await page.waitForFunction(()=>document.documentElement.dataset.ready==='error');
     assert.match(await page.innerText('#problem'),/1 KiB/);
     assert(await page.isDisabled('#saveAll')&&await page.isDisabled('#saveOne'));
@@ -118,9 +120,9 @@ async function exercise([width,height]){
     const result=await download();
     assert(result.data.length<=24*1024&&result.data.length>1024);
     assert.equal(result.data.toString('hex',0,2),fmt==='jpeg'?'ffd8':'5249');
-    await click('resetSettings');await ready();
+    await mobile.setting('resetSettings');await ready();
   }
-  await click('adjustOutput');await click('adjust-rename');await click('adjust-named');
+  await mobile.tool('adjustOutput');await click('adjust-rename');await click('adjust-named');
   await fill('pattern','../{n}');assert(await page.isDisabled('#adjustApply'));
   await fill('pattern','{date}-{n}');
   await fill('pattern','旅程-{n}-{name}');await fill('digits',4);await fill('start',7);await apply();
@@ -128,7 +130,7 @@ async function exercise([width,height]){
   const zip=await JSZip.loadAsync((await download('saveAll')).data,{checkCRC32:true});
   assert.deepEqual(Object.keys(zip.files),['旅程-0007-sample.jpg','旅程-0008-四角.jpg','旅程-0009-noise.jpg']);
   assert(!(await zip.files['旅程-0007-sample.jpg'].async('nodebuffer')).includes('TESTCAM'));
-  await click('adjustVisual');
+  await mobile.tool('adjustVisual');
   for(const tab of ['tone','mark','size','rename','meta']){
     await click('adjust-'+tab);
     if(tab==='mark'){await click('adjust-mark-text');await fill('water','繁中漢字');await ready();}

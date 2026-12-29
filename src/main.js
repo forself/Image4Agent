@@ -1,5 +1,5 @@
 import {FileInput,Slider,Checkbox,Dropdown} from 'bricks';
-import {$,mount,dispose,init,dialog,message,button,label,number,teardown} from './ui.js';
+import {$,mount,dispose,init,dialog,message,button,number,teardown} from './ui.js';
 import {t} from './i18n.js';
 import {decode,geometry,render} from './engine.js';
 import {fileName,createZip} from './archive.js';
@@ -8,6 +8,7 @@ import {landscape} from './landscape.js';
 
 import {adjustments,applyAdjust,encodeTarget} from './adjust.js';
 import {loadFeature} from './features.js';
+import {mobileWorkspace} from './mobile.js';
 import {layoutTools} from './layout.js';
 
 init();
@@ -35,7 +36,7 @@ const picker=mount(new FileInput({multiple:true,accept:'image/png,image/jpeg,ima
   const list=Array.from(files);picker.clear();addFiles(list);
 }}),'open');
 picker.element.hidden=true;
-button('open','pickFiles',t('add'),()=>picker.element.click(),'add','primary');
+button('open','pickFiles',t('add'),()=>picker.element.click(),null,'primary');
 const cropper=cropEditor(crop=>{active.crop=crop;edit();});
 const cropBtn=button('edit','crop',t('crop'),()=>cropper(source,active),'trim');
 const rotateBtn=button('edit','rotate',t('turn'),()=>{active.rotation=(active.rotation+90)%360;edit();},'turn-right');
@@ -78,7 +79,7 @@ button('reset','resetSettings',t('reset'),reset,'refresh');
 const bulk=button('downloads','saveAll',t('saveAll',{n:0}),batch,'download','primary');
 const one=button('downloads','saveOne',t('download'),()=>{
   if(result)download(result.blob,outputName(active,items.indexOf(active)));
-},'download','primary');
+},null,'primary');
 const adjust=adjustments({getActive:()=>active,getFormat:()=>options.format,edit,message});
 let editor,lab,launchId=0;
 const sharedActions={getActive:()=>active,getItems:()=>items,commit:applyImages};
@@ -89,6 +90,7 @@ async function launch(kind,blank=false){
   const current=()=>id===launchId&&(blank||item===active)&&!busy&&!document.querySelector('dialog[open]');
   const group=$(blank?'drawingEntry':'visionTools');
   group.setAttribute('aria-busy','true');
+  if(!blank)$('quickTools').setAttribute('aria-busy','true');
   const hint=drawing?'正在載入繪圖工作區…':'正在載入影像處理工具…';
   const announce=setTimeout(()=>{if(current())status(hint)},120);
   try{
@@ -106,21 +108,21 @@ async function launch(kind,blank=false){
   }finally{
     clearTimeout(announce);
     if(id===launchId){
-      for(const el of [$('drawingEntry'),$('visionTools')])el.removeAttribute('aria-busy');
+      for(const el of [$('drawingEntry'),$('visionTools'),$('quickTools')])el.removeAttribute('aria-busy');
       if($('status').textContent===hint)status('');
     }
   }
 }
 const newDrawing=()=>launch('paint',true);
-button('drawingEntry','newDrawing','新增繪圖',newDrawing,'edit','secondary');
+button('drawingEntry','newDrawing','新增繪圖',newDrawing,null,'secondary');
 const tools=[
-  button('visionTools','openEditor','繪圖與圖層',()=>launch('paint'),null,'secondary'),
-  button('visionTools','openOCR','圖片 OCR',()=>launch('ocr'),null,'secondary'),
-  button('visionTools','openRepair','移除物件',()=>launch('repair'),null,'secondary'),
-  button('visionTools','openCutout',t('cutout'),()=>launch('object'),'layers'),
-  button('visionTools','openEnhance',t('enhance'),()=>launch('enhance'),'add')
+  button('creative','openEditor','繪圖與圖層',()=>launch('paint'),null,'secondary'),
+  button('creative','openOCR','辨識文字 OCR',()=>launch('ocr'),null,'secondary'),
+  button('retouch','openRepair','移除物件',()=>launch('repair'),null,'secondary'),
+  button('retouch','openCutout',t('cutout'),()=>launch('object')),
+  button('retouch','openEnhance',t('enhance'),()=>launch('enhance'))
 ];
-const restoreBtn=button('visionTools','aiRestore',t('restore'),restoreSource,'refresh');
+const restoreBtn=button('retouch','aiRestore',t('restore'),restoreSource,'refresh');
 async function appendDrawing(blob){
   const keep=items.filter(i=>!i.demo);
   if(keep.length>=100||keep.reduce((sum,i)=>sum+i.file.size,blob.size)>MAX)throw Error(t('limit'));
@@ -161,6 +163,7 @@ async function restoreSource(){
   items[items.indexOf(item)]=replaced;rebuild();await select(replaced,bitmap);
 }
 layoutTools({getItems:()=>items,getActive:()=>active,renderItem,download,message});
+const mobile=mobileWorkspace({launch,one,bulk,refresh:highlights,sizing});
 function reset(){
   adjust.reset();
   Object.assign(options,defaults);
@@ -187,7 +190,7 @@ function highlights(){
   put('total',t('total',{n:items.length}));
   visible('clear',!!items.length&&!active?.demo);
   visible('applyAll',many);visible('saveAll',many);
-  label(bulk,t('saveAll',{n:items.length}));label(one,t(many?'saveOne':'download'));
+  mobile.update(items.length,options.format,!!source);
   $('downloads').classList.toggle('many',many);
   cropBtn.setDisabled(!source);rotateBtn.setDisabled(!source);
   undo.setDisabled(!(active?.crop||active?.rotation));all.setDisabled(!source);

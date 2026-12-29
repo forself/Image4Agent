@@ -6,6 +6,7 @@ Locale.register('zh-TW','studio',{
   add:'加入圖片',drop:'或拖放、貼上圖片',release:'放開即可加入圖片',crop:'裁切',turn:'右轉 90°',revert:'還原此圖',
   original:'原圖',output:'輸出預覽',demo:'範例圖片',demoName:'山湖日出.png',file:'第 {i} / {n} 張',
   total:'圖片清單（{n}）',useAll:'套用裁切與旋轉到全部',clear:'清空',remove:'移除 {name}',select:'選取 {name}',
+  advanced:'進階工具',tools:'工具',options:'設定',collapse:'收合',single:'單張',saveFormat:'下載 {format}',archive:'全部 ZIP',paint:'繪圖',ocr:'文字辨識',tone:'調色',cut:'去背',
   settings:'輸出設定',reset:'重設',format:'檔案格式',quality:'壓縮品質',smaller:'檔案較小',clearer:'畫質較高',
   jpeg:'適合照片，透明區域會填白。',png:'無損編碼，保留透明背景。',webp:'適合網頁，支援透明背景。',
   resize:'圖片尺寸',same:'維持原尺寸',byWidth:'指定寬度，等比例縮放',byHeight:'指定高度，等比例縮放',fit:'限制最大寬高，等比例縮放',exact:'指定寬高，自由縮放',

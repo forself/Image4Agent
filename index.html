@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-type="software">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Image4Agent · 圖片工具箱</title>
@@ -10,6 +10,20 @@
   <meta property="og:title" content="Image4Agent · 圖片工具箱與繪圖工作區">
   <meta property="og:description" content="在瀏覽器繪圖、編輯圖層、匯入 SVG，並在本機批次處理圖片。">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#00695C">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="Image4Agent">
+  <meta property="og:url" content="https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/">
+  <meta property="og:image" content="https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/assets/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Image4Agent 離線圖片工具箱與山湖日出範例圖">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Image4Agent · 離線圖片工具箱">
+  <meta name="twitter:description" content="在瀏覽器批次轉檔、繪圖與辨識文字，圖片留在本機。">
+  <meta name="twitter:image" content="https://bricks4agent.japaneast.cloudapp.azure.com/Image4Agent/assets/share.png">
+  <meta name="twitter:image:alt" content="Image4Agent 離線圖片工具箱與山湖日出範例圖">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <link rel="icon" href="data:,">
@@ -38,14 +52,18 @@
         <div id="stage"><canvas id="preview" width="1440" height="900" role="img"></canvas></div>
         <div class="bar caption"><span id="source"></span><span id="dimensions"></span></div>
       </section>
-      <div id="visionTools" role="group" aria-label="圖片編輯工具"></div>
+      <div id="visionTools" role="group" aria-label="圖片編輯工具">
+        <div id="creative"><h3>繪圖與文字</h3></div>
+        <div id="retouch"><h3>修補與增強</h3></div>
+      </div>
+      <div id="quickTools" role="group" aria-label="常用工具"></div>
       <div id="queueHead" class="bar">
         <h2 id="total"></h2><div id="layoutTools"></div><div class="tools" id="batch"></div>
       </div>
       <div id="queue" role="group" aria-label="圖片清單"></div>
     </div>
     <aside id="settings" aria-labelledby="options">
-      <div class="bar"><h2 id="options" data-t="settings"></h2><div id="reset"></div></div>
+      <div class="bar"><h2 id="options" data-t="settings"></h2><div id="reset"></div><div id="settingsDismiss"></div></div>
       <div class="field">
         <h3 data-t="format" id="fmt"></h3>
         <div id="formats" class="seg" role="group" aria-labelledby="fmt"></div>
@@ -79,9 +97,21 @@
     </div>
     <div id="drag" hidden data-t="release"></div>
     </section>
+    <div id="dockHome">
+      <div id="mobileDock" role="group" aria-label="工具、輸出設定與下載">
+        <div id="dockSwitches"></div>
+        <span id="dockError" role="alert"></span>
+      </div>
+    </div>
   </main>
-  <footer class="closing"><div class="wrap bar"><span>Image4Agent · 0.7.1</span><div id="credits"></div></div></footer>
+  <footer class="closing"><div class="wrap bar"><span>Image4Agent · 0.7.2</span><div id="credits"></div></div></footer>
   <div id="dialogs" hidden>
+    <div id="drawer">
+      <section id="toolSheet" aria-labelledby="toolTitle" hidden>
+        <div class="bar"><h2 id="toolTitle" data-t="advanced"></h2><div id="toolsDismiss"></div></div>
+        <div id="adjustGroup"><h3>調整與批次處理</h3></div>
+      </section>
+    </div>
     <section id="edRoot" aria-label="繪圖工作區">
      <div id="edTop"><div class="ed-row"><h2>繪圖工作區</h2><span id="edDocument"></span><span id="edCount"></span></div><div id="edCommands"></div></div>
      <div id="edMain">
@@ -98,7 +128,7 @@
      </div>
      <div id="edBottom"><div id="edStatus" role="status"></div><div id="edProgress" hidden></div></div>
     </section>
-    <div id="guide"><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「圖片 OCR」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
+    <div id="guide"><p>手機與窄螢幕可從底列開啟「工具」與「設定」，再點一次即可收合。選好格式後可直接下載，多張時可選單張或全部 ZIP。</p><p>點「新增繪圖」直接開啟透明畫布，或按「繪圖與圖層」編輯目前圖片。雙指可平移、縮放和旋轉視角。用「符合畫面」回正。「專案」可自訂尺寸並保存圖層。</p><p>「繪圖與圖層」可編輯文字、遮罩及圖片。按「專案」儲存或開啟 .i4a，可選密碼及自動儲存。選「辨識文字 OCR」可匯入原始模型 ZIP 來辨識、翻譯和置換文字。「移除物件」可先用免模型修補，或選配智慧修補模型。</p>
       <h2 data-t="guide"></h2>
       <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol>
       <p data-t="limits"></p><p data-t="safety"></p>

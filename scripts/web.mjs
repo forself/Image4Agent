@@ -10,7 +10,7 @@ const dir='dist/web';
 const sha=(b,enc='hex')=>createHash('sha256').update(b).digest(enc);
 const integrity='sha256-'+sha(fs.readFileSync('assets/studio.js'),'base64');
 const features=paths.map(f=>'sha256-'+sha(fs.readFileSync(f),'base64'));
-const names=[...paths,ocr,'index.html','assets/studio.js','assets/studio.css',accelerator,'LICENSE','NOTICE.txt','downloads/Image4Agent.zip','downloads/Image4Agent.zip.sha256'];
+const names=[...paths,ocr,'index.html','assets/studio.js','assets/studio.css','assets/share.png',accelerator,'LICENSE','NOTICE.txt','downloads/Image4Agent.zip','downloads/Image4Agent.zip.sha256'];
 const files={};
 for(const f of names){
   let buf=fs.readFileSync(f);

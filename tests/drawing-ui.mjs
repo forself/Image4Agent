@@ -1,5 +1,6 @@
 // End-to-end workspace, gestures, palm rejection and pen pressure with real desktop pointer and touch events.
 // --root <unpacked ZIP> | --root dist/web --serve | --url https://.../Image4Agent/
+import {mobileActions} from './mobile-actions.mjs';
 import {assetsFor,modules,watchModules} from './feature-assets.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -152,7 +153,7 @@ const touchSend=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPo
   await click('edApply');await $('edRoot').waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.querySelector('#source').textContent==='繪圖-1.png');
   assert.equal(await page.locator('#queue .entry').count(),2);
-  await click('openEditor');await canvas.waitFor();
+  await mobileActions(page,click).tool('openEditor');await canvas.waitFor();
   await click('edTab-layers');assert.equal(await layers(),1);
   await click('edClose');await $('edRoot').waitFor({state:'hidden'});
   const original=page.locator('#queue .entry .pick').first();
